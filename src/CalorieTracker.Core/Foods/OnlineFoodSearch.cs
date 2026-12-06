@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 namespace CalorieTracker.Core.Foods;
 
 /// <summary>
-/// Searches Open Food Facts by text through Search-a-licious (<c>search.openfoodfacts.org</c>), limited to the device's country by <c>countries_tags:"en:..."</c> inside the query.
+/// Searches Open Food Facts by text through Search-a-licious (<c>search.openfoodfacts.org</c>), limited to the device's country by <c>countries:"en:..."</c> inside the query.
 /// One request for each explicit call, at most one every <see cref="MinGap"/> (a call that comes sooner waits; the worldwide repeat of a country that gave nothing goes at once, as part of the same search, and the gap counts from it), and a finished search is kept in memory for the session, so the same text asks once.
 /// Hits are cleaned before they are returned: a hit with no barcode, name, unit or nutrition is skipped, hits that match on name, pack size and per-100 values collapse into the first, and at most <see cref="IOnlineFoodSearch.MaxProducts"/> stay.
 /// Sends the query and the country filter only, with a User-Agent of the app's name and version. The query and barcodes are never logged.
@@ -142,7 +142,7 @@ internal sealed partial class OnlineFoodSearch : IOnlineFoodSearch, IDisposable
         }
 
         lastSent = time.GetUtcNow();
-        var q = countryTag is null ? text : $"{text} countries_tags:\"{countryTag}\"";
+        var q = countryTag is null ? text : $"{text} countries:\"{countryTag}\"";
         var url = $"search?q={Uri.EscapeDataString(q)}&page_size={PageSize}&fields={Fields}";
         Log.Sent(logger, countryTag is null);
         try

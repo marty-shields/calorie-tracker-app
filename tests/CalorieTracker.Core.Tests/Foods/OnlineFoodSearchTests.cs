@@ -109,7 +109,7 @@ public class OnlineFoodSearchTests
             Assert.That(result.Country, Is.EqualTo("United Kingdom"));
             Assert.That(request.Uri.Host, Is.EqualTo("search.openfoodfacts.org"));
             Assert.That(request.Uri.AbsolutePath, Is.EqualTo("/search"));
-            Assert.That(handler.Queries.Single(), Is.EqualTo("coca-cola countries_tags:\"en:united-kingdom\""));
+            Assert.That(handler.Queries.Single(), Is.EqualTo("coca-cola countries:\"en:united-kingdom\""));
             Assert.That(request.Uri.Query, Does.Contain("page_size=50").And.Contain("fields="));
             Assert.That(request.Uri.Query, Does.Not.Contain("filters"));
             Assert.That(OnlineFoodSearch.UserAgent, Does.StartWith("CalorieTracker.Core/").And.Not.Contain("@").And.Not.Contain("http").And.Not.Contain(" "), "a generic name and version, no contact address");
@@ -524,7 +524,7 @@ public class OnlineFoodSearchTests
 
         await search.SearchAsync("cola");
 
-        Assert.That(handler.Queries, Is.EqualTo(new[] { "cola countries_tags:\"en:united-kingdom\"", "cola countries_tags:\"en:france\"" }));
+        Assert.That(handler.Queries, Is.EqualTo(new[] { "cola countries:\"en:united-kingdom\"", "cola countries:\"en:france\"" }));
     }
 
     [Test]
@@ -567,7 +567,7 @@ public class OnlineFoodSearchTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(handler.Queries, Is.EqualTo(new[] { "cola countries_tags:\"en:united-kingdom\"", "cola" }));
+            Assert.That(handler.Queries, Is.EqualTo(new[] { "cola countries:\"en:united-kingdom\"", "cola" }));
             Assert.That(waits, Is.Empty, "the repeat is part of the same search and goes at once");
             Assert.That(result.Status, Is.EqualTo(OnlineSearchStatus.Found));
             Assert.That(result.Country, Is.Null);
@@ -660,9 +660,9 @@ public class OnlineFoodSearchTests
         Assert.Multiple(() =>
         {
             Assert.That(sent, Does.StartWith("coca cola zero x"));
-            Assert.That(sent, Does.EndWith(" countries_tags:\"en:united-kingdom\""));
+            Assert.That(sent, Does.EndWith(" countries:\"en:united-kingdom\""));
             Assert.That(sent.Count(c => c == '"'), Is.EqualTo(2), "only the filter's quotes");
-            Assert.That(sent.Length, Is.EqualTo(100 + " countries_tags:\"en:united-kingdom\"".Length));
+            Assert.That(sent.Length, Is.EqualTo(100 + " countries:\"en:united-kingdom\"".Length));
         });
     }
 
