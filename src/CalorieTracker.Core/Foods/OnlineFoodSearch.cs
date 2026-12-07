@@ -11,7 +11,7 @@ namespace CalorieTracker.Core.Foods;
 /// <summary>
 /// Searches Open Food Facts by text through Search-a-licious (<c>search.openfoodfacts.org</c>), limited to the device's country by <c>countries:"en:..."</c> inside the query.
 /// One request for each explicit call, at most one every <see cref="MinGap"/> (a call that comes sooner waits; the worldwide repeat of a country that gave nothing goes at once, as part of the same search, and the gap counts from it), and a finished search is kept in memory for the session, so the same text asks once.
-/// Hits are cleaned before they are returned: a hit with no barcode, name, unit or nutrition is skipped, hits that match on name, pack size and per-100 values collapse into the first, and at most <see cref="IOnlineFoodSearch.MaxProducts"/> stay.
+/// Hits are cleaned before they are returned: a hit with no barcode, name or nutrition is skipped. The unit comes from the pack or beverage category, and defaults to grams when neither identifies it. Hits that match on name, pack size and per-100 values collapse into the first, and at most <see cref="IOnlineFoodSearch.MaxProducts"/> stay.
 /// Sends the query and the country filter only, with a User-Agent of the app's name and version. The query and barcodes are never logged.
 /// </summary>
 /// <remarks>The client must have its <c>BaseAddress</c> set; the request path is relative.</remarks>
@@ -248,7 +248,7 @@ internal sealed partial class OnlineFoodSearch : IOnlineFoodSearch, IDisposable
         return (products, count, skipped, collapsed);
     }
 
-    /// <summary>The product and the key it collapses on (name, pack size and per-100 values), or null when the hit lacks a barcode, a name, a unit or any of kcal, protein, carbs and fat.</summary>
+    /// <summary>The product and the key it collapses on (name, pack size and per-100 values), or null when the hit lacks a barcode, a name or any of kcal, protein, carbs and fat.</summary>
     private static (OnlineProduct Product, string Key)? Map(JsonElement hit, DateTimeOffset now)
     {
         if (!BarcodeNormaliser.TryNormalise(ReadString(hit, "code"), out var barcode) || ReadString(hit, "product_name") is not { } name)
@@ -258,8 +258,8 @@ internal sealed partial class OnlineFoodSearch : IOnlineFoodSearch, IDisposable
 
         var quantity = ReadString(hit, "quantity");
         var beverage = IsBeverage(hit);
-        var unit = UnitOf(quantity) ?? (beverage is null ? (FoodUnit?)null : beverage == true ? FoodUnit.Millilitre : FoodUnit.Gram);
-        if (unit is null || !hit.TryGetProperty("nutriments", out var nutriments) || nutriments.ValueKind != JsonValueKind.Object)
+        var unit = UnitOf(quantity) ?? (beverage == true ? FoodUnit.Millilitre : FoodUnit.Gram);
+        if (!hit.TryGetProperty("nutriments", out var nutriments) || nutriments.ValueKind != JsonValueKind.Object)
         {
             return null;
         }
@@ -282,7 +282,7 @@ internal sealed partial class OnlineFoodSearch : IOnlineFoodSearch, IDisposable
             Name = name,
             Brand = brands.Count == 0 ? null : Truncate(brands[0], MaxLabelLength),
             Brands = brands.Count == 0 ? null : Truncate(string.Join(", ", brands), MaxBrandsLength),
-            Unit = unit.Value,
+            Unit = unit,
             Kcal = kcal.Value,
             ProteinG = protein.Value,
             CarbsG = carbs.Value,
@@ -348,7 +348,13 @@ internal sealed partial class OnlineFoodSearch : IOnlineFoodSearch, IDisposable
             JsonValueKind.String => (value.GetString() ?? "").Split(','),
             _ => [],
         };
-        return raw.Select(b => b?.Trim() ?? "").Where(b => b.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        return raw.Select(NormaliseBrand).Where(b => b.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    private static string NormaliseBrand(string? brand)
+    {
+        var value = brand?.Trim() ?? "";
+        return value.StartsWith("xx:", StringComparison.OrdinalIgnoreCase) ? value[3..].Trim() : value;
     }
 
     private static readonly char[] QuerySyntax = ['"', '\\', '(', ')', '[', ']', '{', '}', ':', '/', '^', '~', '*', '?', '!', '&', '|'];

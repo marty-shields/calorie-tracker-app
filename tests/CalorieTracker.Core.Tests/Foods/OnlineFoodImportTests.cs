@@ -138,14 +138,14 @@ public class OnlineFoodImportTests
             results.Add(await import.ImportAsync(product.Barcode));
         }
 
-        // The can collapses into Original in the search (same name, pack and values), and the 0.3 kcal "Coca-cola" has no pack size, so it is not offered there;
-        // each is stored from its barcode all the same (a search of its own, or a scan), and none merges into Original.
+        // The can collapses into Original in the search (same name, pack and values); the 0.3 kcal "Coca-cola" has no pack size and defaults to grams.
+        // Each is stored from its barcode, and none merges into Original.
         results.Add(await import.ImportAsync(CanCode));
         results.Add(await import.ImportAsync(UkCode));
         var foods = await connection.Table<Food>().ToListAsync();
         Assert.Multiple(() =>
         {
-            Assert.That(found.Products.Select(p => p.Barcode), Is.EquivalentTo(new[] { OriginalCode, ZeroCode, LightCode, OreoCode }));
+            Assert.That(found.Products.Select(p => p.Barcode), Is.EquivalentTo(new[] { OriginalCode, ZeroCode, LightCode, OreoCode, UkCode }));
             Assert.That(results.Select(r => r.Status), Is.All.EqualTo(OnlineImportStatus.Imported));
             Assert.That(results.Select(r => r.Food!.Id).Distinct().Count(), Is.EqualTo(6), "every product is a food of its own");
             Assert.That(foods, Has.Count.EqualTo(6));
