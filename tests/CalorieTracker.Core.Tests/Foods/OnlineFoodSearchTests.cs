@@ -116,7 +116,7 @@ public class OnlineFoodSearchTests
             Assert.That(barcodes, Has.Count.InRange(1, 20));
             Assert.That(barcodes, Does.Contain("5000112630633").And.Contain("5000112641981"), "a 330 ml and a 1.5 L with nutrition");
             Assert.That(barcodes, Does.Not.Contain("5000112663914"), "no nutrition");
-            Assert.That(barcodes, Does.Not.Contain("5000112604856"), "no pack size and no category, so no unit");
+            Assert.That(barcodes, Does.Contain("5000112604856"), "an unidentified unit defaults to grams");
             Assert.That(barcodes, Does.Not.Contain("5449000052971"), "no product name");
             Assert.That(barcodes, Is.Unique);
         });
@@ -174,6 +174,40 @@ public class OnlineFoodSearchTests
         Assert.That(products.Select(p => (p.Barcode, p.Food.Unit)), Is.EqualTo(new[] { ("5000112630633", FoodUnit.Millilitre), ("5000112630640", FoodUnit.Gram) }));
     }
 
+    [TestCase("roosters chicken nuggets")]
+    [TestCase("4088600198972")]
+    public async Task Search_AHitWithACountOnlyPackAndNoCategories_IsOfferedInGrams(string query)
+    {
+        handler.Respond(Hits(Hit("4088600198972", "Roosters Chicken Nuggets", "30", kcal: 253, protein: 14, carbs: 16, fat: 15, brands: "[\"xx:aldi\"]")));
+
+        var product = (await search.SearchAsync(query)).Products.Single();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(product.Barcode, Is.EqualTo("4088600198972"));
+            Assert.That(product.Food.Unit, Is.EqualTo(FoodUnit.Gram));
+            Assert.That(product.Food.PackageLabel, Is.EqualTo("30"));
+            Assert.That(product.Food.Brand, Is.EqualTo("aldi"));
+            Assert.That(product.Food.Brands, Is.EqualTo("aldi"));
+        });
+    }
+
+    [Test]
+    public async Task Search_BrandWithUnknownLanguagePrefix_IsCleanedBeforeDisplay()
+    {
+        handler.Respond(Hits(Hit("4061464572706", "bran flakes harvest morn", "750 g", brands: "[\"xx:aldi\"]")));
+
+        var food = (await search.SearchAsync("bran flakes")).Products.Single().Food;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(food.Brand, Is.EqualTo("aldi"));
+            Assert.That(food.Brands, Is.EqualTo("aldi"));
+            Assert.That(FoodDisplay.Of(food).Title, Is.EqualTo("aldi bran flakes harvest morn"));
+            Assert.That(FoodDisplay.Of(food).Title, Does.Not.Contain("xx:"));
+        });
+    }
+
     [Test]
     public async Task Search_AnIncompleteHit_IsNotOffered_AndDoesNotBreakTheList()
     {
@@ -198,7 +232,7 @@ public class OnlineFoodSearchTests
             withoutProtein.ToJsonString(),
             withoutCarbs.ToJsonString(),
             notANumber.ToJsonString(),
-            Hit("5000112630657", "No unit", null),
+            Hit("5000112630657", "No nutrition", "330 ml", kcal: null),
             Hit("5000112630664", "No nutrition", "330 ml", kcal: null),
             Hit("123", "Short barcode", "330 ml"),
             Hit("", "No barcode", "330 ml"),
@@ -288,7 +322,7 @@ public class OnlineFoodSearchTests
     [Test]
     public async Task Search_WhenEveryHitIsIncomplete_IsNone()
     {
-        handler.Respond(Hits(Hit("5000112630633", null, "330 ml"), Hit("5000112630640", "No unit", null)));
+        handler.Respond(Hits(Hit("5000112630633", null, "330 ml"), Hit("5000112630640", "No nutrition", null, kcal: null)));
         region = null;
 
         var result = await search.SearchAsync("thing");

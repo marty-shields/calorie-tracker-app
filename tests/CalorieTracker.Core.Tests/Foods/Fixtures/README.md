@@ -26,7 +26,7 @@ The 1 L and 2 L sizes of Coca-Cola Original used by `FoodImportServiceTests` are
 
 ## Search-a-licious fixtures
 
-Saved responses of `GET https://search.openfoodfacts.org/search?q=...&page_size=N&fields=code,product_name,brands,quantity,countries_tags,nutriments,categories_tags`, captured 2026-11-16 with one request each (at least 7 s apart, a generic User-Agent). The `debug` key (the whole Elasticsearch query) was removed from each; nothing else was changed. The fixture-based tests never call the live service. To run the opt-in live country-filter contract test, use `OFF_LIVE_TESTS=1 dotnet test tests/CalorieTracker.Core.Tests --filter "Category=LiveApi"`. A hit leaves out a field it has no value for, and the service does not return `product_quantity`, `serving_size` or the units, so a hit has only the `quantity` text.
+Saved responses of `GET https://search.openfoodfacts.org/search?q=...&page_size=N&fields=code,product_name,brands,quantity,countries_tags,nutriments,categories_tags`, captured 2026-11-16 with one request each (at least 7 s apart, a generic User-Agent). The `debug` key (the whole Elasticsearch query) was removed from each; nothing else was changed. The fixture-based tests never call the live service. To run the opt-in live API contract tests for the country filter and a numeric barcode query, use `OFF_LIVE_TESTS=1 dotnet test tests/CalorieTracker.Core.Tests --filter "Category=LiveApi"`. A hit leaves out a field it has no value for, and the service does not return `product_quantity`, `serving_size` or the units, so a hit has only the `quantity` text.
 
 | File | Query | Notes |
 | --- | --- | --- |
