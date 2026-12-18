@@ -47,14 +47,14 @@ public class FoodSearchRouteTests
     }
 
     [Test]
-    public void TheServingPage_AfterAddGoesToTheGivenDay()
+    public void TheServingPage_AfterAddGoesToTheGivenDayWithTheMealOpened()
     {
         var serving = RepoFiles.Read("src", "CalorieTracker.App", "Components", "Pages", "Serving.razor");
         var foods = RepoFiles.Read("src", "CalorieTracker.App", "Components", "Pages", "Foods.razor");
 
         Assert.Multiple(() =>
         {
-            Assert.That(serving, Does.Contain("OnAdded=\"@(_ => Navigation.GoTo(DashboardRoute.Url(RouteDate.Parse(DateText))))\""));
+            Assert.That(serving, Does.Contain("OnAdded=\"@(meal => Navigation.GoTo(DashboardRoute.Url(RouteDate.Parse(DateText), meal)))\""));
             Assert.That(foods, Does.Contain("ServingRoute.Url(request.Food.Id, meal, date, backTo:"));
             Assert.That(foods, Does.Not.Contain("meal, date, returnTo"));
         });
@@ -104,14 +104,24 @@ public class FoodSearchRouteTests
         Assert.That(DashboardRoute.Url(null), Is.EqualTo("/"));
 
     [Test]
-    public void TheHomePage_TakesNoOpenQuery()
+    public void DashboardRoute_CarriesTheMealToOpenWithOrWithoutTheDay() =>
+        Assert.Multiple(() =>
+        {
+            Assert.That(DashboardRoute.Url(new DateOnly(2031, 7, 4), Meal.Lunch), Is.EqualTo("/?date=2031-07-04&meal=Lunch"));
+            Assert.That(DashboardRoute.Url(null, Meal.Snacks), Is.EqualTo("/?meal=Snacks"));
+            Assert.That(DashboardRoute.Url(null), Is.EqualTo("/"));
+        });
+
+    [Test]
+    public void TheHomePage_TakesTheMealQueryAndOpensItOnTheDashboard()
     {
         var home = RepoFiles.Read("src", "CalorieTracker.App", "Components", "Pages", "Home.razor");
 
         Assert.Multiple(() =>
         {
-            Assert.That(home, Does.Not.Contain("Name = \"open\""));
-            Assert.That(home, Does.Not.Contain("OpenMeal"));
+            Assert.That(home, Does.Contain("[SupplyParameterFromQuery(Name = \"meal\")]"));
+            Assert.That(home, Does.Contain("ServingRoute.ParseMeal(MealText)"));
+            Assert.That(home, Does.Contain("<DashboardPage Date=\"date\" OpenMeal=\"openMeal\""));
         });
     }
 
