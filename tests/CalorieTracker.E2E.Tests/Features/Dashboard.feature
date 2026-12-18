@@ -49,11 +49,11 @@ Feature: Dashboard
   Scenario Outline: A meal with an entry folds and opens when its header is tapped
     Given I am on the Dashboard
     And I have added 100 g of the first food found by "oat" to <meal>
-    Then <meal> is folded to one line with 1 item and its kcal
-    When I tap the <meal> header
     Then <meal> is open with its entry shown
     When I tap the <meal> header
     Then <meal> is folded to one line with 1 item and its kcal
+    When I tap the <meal> header
+    Then <meal> is open with its entry shown
 
     Examples:
       | meal   |
@@ -64,7 +64,6 @@ Feature: Dashboard
   Scenario: An open meal on Today is folded again after leaving Today
     Given I am on the Dashboard
     And I have added 100 g of the first food found by "oat" to Lunch
-    When I tap the Lunch header
     Then Lunch is open with its entry shown
     When I leave Today and come back
     Then Lunch is folded to one line with 1 item and its kcal
