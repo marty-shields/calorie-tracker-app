@@ -20,6 +20,7 @@ Running the E2E suite on a phone or an emulator, and where the results go. Set u
 
 ## Tags
 - `@smoke`: a quick check of the main paths.
+- `@dashboard`: the grouping tag for the Today (Dashboard) screen's scenarios; run them together with a `Category=dashboard` filter (e.g. `e2e-local.sh "Category=dashboard"`). Every `Dashboard.feature` scenario carries it, plus the Diary scenarios that assert a meal's fold state.
 - `@release`: also runs on the Release build. It is a separate tag, on the launch, app-lifecycle and settings `@smoke` scenarios (the code a trimmed build is most likely to break) and the upgrade seed. The diary journeys (`Journeys.feature`) and `FoodSearch.feature` are `@smoke` only; Journey 3 needs the Debug-only [scan seam](#scan-seam).
 - `@today`: the scenario reads or adds entries for today's date, so it fails at the start within 5 minutes of the device's local midnight instead of crossing the day. The scenarios that depend on the time of day (such as the meal the Add sheet picks) also pin the app's clock ([Clock seam](#clock-seam)).
 - `@upgrade`: installs another build, so the shards leave it out and it runs in its own workflow (below).

@@ -54,15 +54,13 @@ Feature: Diary
     And the snackbar goes away
     And Lunch lists no entries
 
-  @today
-  Scenario: A meal folds on tap, opens on tap, and is open again after leaving Today
+  @today @dashboard
+  Scenario: A meal folds on tap, opens on tap, and folds again after leaving Today
     Given I am on the Dashboard
-    And the app clock reads 12:00
     And I have added 100 g of the first food found by "oat" to Lunch
     When I tap the Lunch header
     Then Lunch is folded to one line with 1 item and its kcal
     When I tap the Lunch header
     Then Lunch is open with its entry shown
-    When I tap the Lunch header
-    And I leave Today and come back
-    Then Lunch is open with its entry shown
+    When I leave Today and come back
+    Then Lunch is folded to one line with 1 item and its kcal

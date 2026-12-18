@@ -1,3 +1,4 @@
+@dashboard
 Feature: Dashboard
   Today (the DashboardPage in code) is the day diary: a date strip, a compact card with the day's calories and macros, and four meals each with a +. A meal's + adds a food to that meal. A fresh install has no target and nothing logged.
   Every meal (Breakfast, Lunch, Dinner and Snacks) folds to one line, or opens again, when its header is tapped. Every meal starts folded, on Today and on a past or future day alike; there is no time-of-day default. There is no Now chip or start time. Fold state is not stored: leaving Today or changing day applies the defaults again. The @today tag keeps scenarios that log today away from midnight.
