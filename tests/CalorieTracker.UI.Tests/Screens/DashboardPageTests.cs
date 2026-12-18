@@ -106,6 +106,7 @@ public class DashboardPageTests : ComponentTestBase
         await core.GetRequiredService<TargetService>().SaveAsync(2100);
 
         var cut = Render();
+        await cut.Find("[data-testid=meal-lunch-toggle]").ClickAsync();
 
         Assert.Multiple(() =>
         {
@@ -126,6 +127,7 @@ public class DashboardPageTests : ComponentTestBase
         await Log(Today, Meal.Snacks, 40, 2, sliceId);
 
         var cut = Render();
+        await cut.Find("[data-testid=meal-snacks-toggle]").ClickAsync();
 
         Assert.That(cut.Find("[data-testid^=entry-]").TextContent, Does.Contain("2 servings · 1 slice (20 g)"));
     }
@@ -136,6 +138,7 @@ public class DashboardPageTests : ComponentTestBase
         await Log(Today, Meal.Snacks, 40, 2);
 
         var cut = Render();
+        await cut.Find("[data-testid=meal-snacks-toggle]").ClickAsync();
 
         Assert.That(cut.Find("[data-testid^=entry-]").TextContent, Does.Contain("2 servings · 40 g").And.Not.Contain("slice"));
     }
@@ -147,6 +150,7 @@ public class DashboardPageTests : ComponentTestBase
         var added = await core.GetRequiredService<DiaryService>().AddAsync(Today, Meal.Lunch, cheddarId, 30);
         var cut = Render();
         Assert.That(Text(cut, "dashboard-eaten"), Is.EqualTo("250"));
+        await cut.Find("[data-testid=meal-lunch-toggle]").ClickAsync();
 
         await core.GetRequiredService<DiaryService>().RemoveAsync(added.Entry!.Id);
 
@@ -245,6 +249,8 @@ public class DashboardPageTests : ComponentTestBase
 
         await connection.ExecuteAsync("ALTER TABLE FoodAway RENAME TO Food");
         await cut.Find("[data-testid=dashboard-load-failed-retry]").ClickAsync();
+        cut.WaitForAssertion(() => Assert.That(Exists(cut, "dashboard-load-failed-error"), Is.False));
+        await cut.Find("[data-testid=meal-lunch-toggle]").ClickAsync();
         cut.WaitForAssertion(() => Assert.That(Text(cut, "meal-lunch-total"), Is.EqualTo("125 kcal")));
     }
 
@@ -299,30 +305,25 @@ public class DashboardPageTests : ComponentTestBase
         Assert.That(BackButton.HasHandler, Is.False);
     }
 
-    private FakeTimeProvider Clock => (FakeTimeProvider)Context.Services.GetRequiredService<TimeProvider>();
-
     private static readonly string[] Meals = ["breakfast", "lunch", "dinner", "snacks"];
 
     private static string ExpandedOf(IRenderedComponent<DashboardPage> cut, string meal) => cut.Find($"[data-testid=meal-{meal}-toggle]").GetAttribute("aria-expanded")!;
 
-    [TestCase(9, 0, "breakfast")]
-    [TestCase(12, 0, "lunch")]
-    [TestCase(15, 33, "dinner")]
-    [TestCase(23, 0, "")]
-    public async Task OnToday_TheCurrentMealAndSnacksStartOpen_AndFoldAndOpenOnTap(int hour, int minute, string current)
+    [Test]
+    public async Task OnToday_EveryMealStartsFolded_AndOpensAndFoldsOnTap()
     {
-        Clock.AdjustTime(new DateTimeOffset(2031, 7, 19, hour, minute, 0, TimeSpan.Zero));
         await Log(Today, Meal.Breakfast, 30);
-        await Log(Today, Meal.Dinner, 30);
 
         var cut = Render();
 
+        Assert.That(Meals.Select(m => ExpandedOf(cut, m)), Is.All.EqualTo("false"), "every meal starts folded, whatever the time");
+
+        await cut.Find("[data-testid=meal-snacks-toggle]").ClickAsync();
+
         Assert.Multiple(() =>
         {
-            foreach (var meal in Meals)
-            {
-                Assert.That(ExpandedOf(cut, meal), Is.EqualTo(meal == current || meal == "snacks" ? "true" : "false"), meal);
-            }
+            Assert.That(ExpandedOf(cut, "snacks"), Is.EqualTo("true"));
+            Assert.That(Text(cut, "meal-snacks-none"), Is.EqualTo("Nothing logged"));
         });
 
         await cut.Find("[data-testid=meal-snacks-toggle]").ClickAsync();
@@ -332,10 +333,6 @@ public class DashboardPageTests : ComponentTestBase
             Assert.That(ExpandedOf(cut, "snacks"), Is.EqualTo("false"));
             Assert.That(Text(cut, "meal-snacks-hint"), Is.EqualTo("Nothing logged"));
         });
-
-        await cut.Find("[data-testid=meal-snacks-toggle]").ClickAsync();
-
-        Assert.That(ExpandedOf(cut, "snacks"), Is.EqualTo("true"));
     }
 
     [Test]
@@ -357,19 +354,18 @@ public class DashboardPageTests : ComponentTestBase
     }
 
     [Test]
-    public async Task AFoldedMeal_IsOpenAgainAfterMovingToAnotherDayAndBack()
+    public async Task AnOpenMeal_IsFoldedAgainAfterMovingToAnotherDayAndBack()
     {
-        Clock.AdjustTime(new DateTimeOffset(2031, 7, 19, 12, 0, 0, TimeSpan.Zero));
         await Log(Today, Meal.Lunch, 30);
         var cut = Render();
         await cut.Find("[data-testid=meal-lunch-toggle]").ClickAsync();
-        Assert.That(ExpandedOf(cut, "lunch"), Is.EqualTo("false"));
+        Assert.That(ExpandedOf(cut, "lunch"), Is.EqualTo("true"));
 
         await cut.Find("[data-testid=date-strip-next]").ClickAsync();
         cut.WaitForState(() => cut.FindAll("[data-testid=dashboard-loading]").Count == 0);
         await cut.Find("[data-testid=date-strip-label]").ClickAsync();
 
-        cut.WaitForAssertion(() => Assert.That(ExpandedOf(cut, "lunch"), Is.EqualTo("true")));
+        cut.WaitForAssertion(() => Assert.That(ExpandedOf(cut, "lunch"), Is.EqualTo("false")));
     }
 
     [Test]

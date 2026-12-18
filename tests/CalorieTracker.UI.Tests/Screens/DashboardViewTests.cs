@@ -647,20 +647,18 @@ public class DashboardViewTests : ComponentTestBase
         });
     }
 
-    [TestCase(Meal.Breakfast)]
-    [TestCase(Meal.Lunch)]
-    [TestCase(Meal.Dinner)]
-    [TestCase(null)]
-    public void OnToday_TheCurrentMealAndSnacksStartOpen_AndTheRestFold(Meal? current)
+    [Test]
+    public void OnToday_EveryMealStartsFolded_WithItsSummary()
     {
-        var cut = Render(DashboardSamples.FullDay, p => p.Add(x => x.CurrentMeal, current));
+        var cut = Render(DashboardSamples.FullDay);
 
         Assert.Multiple(() =>
         {
-            foreach (var meal in Enum.GetValues<Meal>())
+            foreach (var meal in Meals)
             {
-                var open = meal == Meal.Snacks || meal == current;
-                Assert.That(ExpandedOf(cut, meal.ToString().ToLowerInvariant()), Is.EqualTo(open ? "true" : "false"), meal.ToString());
+                Assert.That(ExpandedOf(cut, meal), Is.EqualTo("false"), meal);
+                Assert.That(cut.FindAll($"[data-testid=meal-{meal}-section] ul"), Is.Empty, meal);
+                Assert.That(Exists(cut, $"meal-{meal}-hint"), Is.True, meal);
             }
         });
     }
@@ -797,32 +795,34 @@ public class DashboardViewTests : ComponentTestBase
         Tap(cut, "dinner");
         cut.Render(p => p.Add(x => x.Date, Today));
 
-        Assert.That(Meals.Select(m => ExpandedOf(cut, m)), Is.EqualTo(new[] { "false", "false", "false", "true" }), "back on today only Snacks starts open");
+        Assert.That(Meals.Select(m => ExpandedOf(cut, m)), Is.EqualTo(new[] { "false", "false", "false", "false" }), "back on today every meal starts folded again");
     }
 
     [Test]
     public void FoldedMeal_ShowsThatMealFolded()
     {
-        var cut = Render(DashboardSamples.Loaded, p => p.Add(x => x.FoldedMeal, Meal.Lunch).Add(x => x.CurrentMeal, Meal.Breakfast));
+        var cut = Render(DashboardSamples.Loaded, p => p.Add(x => x.FoldedMeal, Meal.Lunch));
 
         Assert.Multiple(() =>
         {
             Assert.That(ExpandedOf(cut, "lunch"), Is.EqualTo("false"));
             Assert.That(Text(cut, "meal-lunch-hint"), Is.EqualTo("1 item · 521 kcal"));
-            Assert.That(ExpandedOf(cut, "breakfast"), Is.EqualTo("true"));
         });
     }
 
     [Test]
     public void ANewFoldedMeal_ReleasesTheEarlierOne()
     {
-        var cut = Render(DashboardSamples.FullDay, p => p.Add(x => x.FoldedMeal, Meal.Lunch).Add(x => x.CurrentMeal, Meal.Lunch));
+        var cut = Render(DashboardSamples.FullDay, p => p.Add(x => x.FoldedMeal, Meal.Lunch));
+        Tap(cut, "lunch");
 
-        cut.Render(p => p.Add(x => x.FoldedMeal, Meal.Dinner).Add(x => x.CurrentMeal, Meal.Lunch));
+        Assert.That(ExpandedOf(cut, "lunch"), Is.EqualTo("true"), "the tap opens the story-folded meal");
+
+        cut.Render(p => p.Add(x => x.FoldedMeal, Meal.Dinner));
 
         Assert.Multiple(() =>
         {
-            Assert.That(ExpandedOf(cut, "lunch"), Is.EqualTo("true"), "the earlier story fold is released");
+            Assert.That(ExpandedOf(cut, "lunch"), Is.EqualTo("false"), "the new story fold releases the earlier one back to the folded default");
             Assert.That(ExpandedOf(cut, "dinner"), Is.EqualTo("false"));
         });
     }
