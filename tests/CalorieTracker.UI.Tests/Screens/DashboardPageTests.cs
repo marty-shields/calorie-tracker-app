@@ -212,6 +212,21 @@ public class DashboardPageTests : ComponentTestBase
     }
 
     [Test]
+    public async Task AnOpenMealParameter_OpensThatMeal_AndLeavesTheOthersFolded()
+    {
+        await Log(Today, Meal.Lunch, 100);
+
+        var cut = Render(more: p => p.Add(x => x.OpenMeal, Meal.Lunch));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Find("[data-testid=meal-lunch-toggle]").GetAttribute("aria-expanded"), Is.EqualTo("true"));
+            Assert.That(cut.FindAll("[data-testid=meal-lunch-section] ul .row"), Has.Count.EqualTo(1));
+            Assert.That(cut.Find("[data-testid=meal-dinner-toggle]").GetAttribute("aria-expanded"), Is.EqualTo("false"));
+        });
+    }
+
+    [Test]
     public async Task ReRenderingWithTheSameDate_KeepsTheDayThePersonMovedTo()
     {
         var cut = Render();

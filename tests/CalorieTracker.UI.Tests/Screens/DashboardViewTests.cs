@@ -828,6 +828,60 @@ public class DashboardViewTests : ComponentTestBase
     }
 
     [Test]
+    public void OpenMeal_ShowsThatMealOpen_EverythingElseStaysFold()
+    {
+        var cut = Render(DashboardSamples.Loaded, p => p.Add(x => x.OpenMeal, Meal.Lunch));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ExpandedOf(cut, "lunch"), Is.EqualTo("true"));
+            Assert.That(Meals.Where(m => m != "lunch").Select(m => ExpandedOf(cut, m)), Is.All.EqualTo("false"));
+        });
+    }
+
+    [Test]
+    public void OpenMeal_AppliedWhenTheValueChanges_AndReleasesTheEarlierOne()
+    {
+        var cut = Render(DashboardSamples.Loaded);
+
+        cut.Render(p => p.Add(x => x.OpenMeal, Meal.Lunch));
+
+        Assert.That(ExpandedOf(cut, "lunch"), Is.EqualTo("true"), "the opened meal opens");
+
+        cut.Render(p => p.Add(x => x.OpenMeal, Meal.Dinner));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ExpandedOf(cut, "dinner"), Is.EqualTo("true"));
+            Assert.That(ExpandedOf(cut, "lunch"), Is.EqualTo("false"), "the new open meal releases the earlier one back to the folded default");
+        });
+    }
+
+    [Test]
+    public void OpenMeal_ForgottenWhenTheDayChanges()
+    {
+        var cut = Render(DashboardSamples.Loaded, p => p.Add(x => x.OpenMeal, Meal.Lunch));
+
+        cut.Render(p => p.Add(x => x.Date, Today.AddDays(-1)));
+
+        Assert.That(Meals.Select(m => ExpandedOf(cut, m)), Is.All.EqualTo("false"), "on the other day every meal starts folded");
+
+        cut.Render(p => p.Add(x => x.Date, Today));
+
+        Assert.That(Meals.Select(m => ExpandedOf(cut, m)), Is.All.EqualTo("false"), "back on today the forgotten opened meal stays folded");
+    }
+
+    [Test]
+    public void OpenMeal_AManualTapAfterwardsStillTogglesIt()
+    {
+        var cut = Render(DashboardSamples.Loaded, p => p.Add(x => x.OpenMeal, Meal.Lunch));
+
+        Tap(cut, "lunch");
+
+        Assert.That(ExpandedOf(cut, "lunch"), Is.EqualTo("false"), "a tap after the parameter opened the meal folds it again");
+    }
+
+    [Test]
     public void TheMealHeader_IsAButtonAndThePlusIsAnotherButton()
     {
         var cut = Render(DashboardSamples.FullDay);

@@ -104,6 +104,7 @@ public static class ScreenStates
         new("Screens/Dashboard", "Today", c => Dashboard(c, DashboardSamples.Loaded)),
         new("Screens/Dashboard", "Full day", c => Dashboard(c, DashboardSamples.FullDay)),
         new("Screens/Dashboard", "Meal folded", c => Dashboard(c, DashboardSamples.Loaded, foldedMeal: Meal.Lunch)),
+        new("Screens/Dashboard", "Open after an add", c => Dashboard(c, DashboardSamples.Loaded, openMeal: Meal.Lunch)),
         new("Screens/Dashboard", "Past day", c => Dashboard(c, DashboardSamples.FullDay, DashboardSamples.Today.AddDays(-1))),
         new("Screens/Dashboard", "Empty day", c => Dashboard(c, DashboardSamples.FirstRun)),
         new("Screens/Dashboard", "Over target", c => Dashboard(c, DashboardSamples.OverTarget)),
@@ -290,11 +291,12 @@ public static class ScreenStates
             .Add(x => x.OnBack, () => { }))
             .FindAll("*");
 
-    private static IReadOnlyList<IElement> Dashboard(BunitContext context, DaySummary? summary, DateOnly? date = null, bool loading = false, bool loadFailed = false, string? snackbar = null, Meal? foldedMeal = null) =>
+    private static IReadOnlyList<IElement> Dashboard(BunitContext context, DaySummary? summary, DateOnly? date = null, bool loading = false, bool loadFailed = false, string? snackbar = null, Meal? foldedMeal = null, Meal? openMeal = null) =>
         Posted(context, snackbar, "Undo").Render<DashboardView>(p => p
             .Add(x => x.Date, date ?? DashboardSamples.Today)
             .Add(x => x.Today, DashboardSamples.Today)
             .Add(x => x.FoldedMeal, foldedMeal)
+            .Add(x => x.OpenMeal, openMeal)
             .Add(x => x.Summary, summary)
             .Add(x => x.Loading, loading)
             .Add(x => x.LoadFailed, loadFailed)
