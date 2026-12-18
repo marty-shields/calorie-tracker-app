@@ -1,5 +1,5 @@
 Feature: Diary
-  Tapping an entry on Today opens Serving in edit mode. Save changes the amount or moves the entry to another meal; the trash icon removes it, and Today offers Undo. Each scenario adds one entry first. A meal's default fold depends on the day and the time (see Dashboard); the steps that read or tap a meal's entries open it first if it starts folded.
+  Tapping an entry on Today opens Serving in edit mode. Save changes the amount or moves the entry to another meal; the trash icon removes it, and Today offers Undo. Each scenario adds one entry first. Every meal starts folded (see Dashboard); the steps that read or tap a meal's entries open it first if it starts folded.
 
   Scenario: An entry opens Serving in edit mode with a named trash icon
     Given I have added 100 g of the first food found by "oat" to Lunch

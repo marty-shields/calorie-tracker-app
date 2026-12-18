@@ -1,6 +1,5 @@
 @using System.Globalization
 @using CalorieTracker.Core.Data
-@using CalorieTracker.Core.Diary
 @using CalorieTracker.Core.Summary
 <NavScreen Title="Calorie Tracker" Destination="NavDestination.Today" OnNavigate="OnNavigate" OnAdd="OpenSheet" Status="Notice">
     <Actions>
@@ -102,7 +101,7 @@
 
     private bool sheetOpen;
 
-    /// <summary>The fold each meal was given on the day shown by a tap, a usual food's add or <see cref="FoldedMeal"/>; a meal not here keeps its default. Nothing is stored, so another day or a new route starts from the defaults again.</summary>
+    /// <summary>The fold each meal was given on the day shown by a tap, a usual food's add or <see cref="FoldedMeal"/>; a meal not here is folded. Nothing is stored, so another day or a new route starts from the defaults again.</summary>
     private readonly Dictionary<Meal, bool> foldOverrides = [];
     private DateOnly? shownDate;
     private Meal? shownFoldedMeal;
@@ -131,9 +130,8 @@
         }
     }
 
-    /// <summary>A meal is folded unless the day is today and it is Snacks or the meal whose window holds the time now (<see cref="CurrentMeal"/>), unless a tap or an add says otherwise.</summary>
-    private bool IsFolded(Meal meal) =>
-        foldOverrides.TryGetValue(meal, out var folded) ? folded : !(Date == Today && (meal == Meal.Snacks || meal == CurrentMeal));
+    /// <summary>A meal is folded unless a tap or an add says otherwise; every meal starts folded on every day.</summary>
+    private bool IsFolded(Meal meal) => foldOverrides.GetValueOrDefault(meal, true);
 
     private void Toggle(Meal meal) => foldOverrides[meal] = !IsFolded(meal);
 
@@ -176,10 +174,6 @@
     /// <summary>A meal to show folded, as if the person had tapped its header; the stories use it. Applied when its value changes, and forgotten when <see cref="Date"/> changes.</summary>
     [Parameter]
     public Meal? FoldedMeal { get; set; }
-
-    /// <summary>The meal whose window holds the time now. On today it stays open by default, with Snacks; other days ignore it.</summary>
-    [Parameter]
-    public Meal? CurrentMeal { get; set; }
 
     /// <summary>The day's summary. The day is not shown until it is set, or <see cref="LoadFailed"/> is.</summary>
     [Parameter]
