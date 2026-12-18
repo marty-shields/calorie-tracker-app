@@ -15,7 +15,7 @@
 @inject ILogger<DashboardPage> Logger
 @inject TimeProvider Time
 
-<DashboardView Date="date" Today="Today()" Summary="summary" Loading="loading" LoadFailed="loadFailed"
+<DashboardView Date="date" OpenMeal="OpenMeal" Today="Today()" Summary="summary" Loading="loading" LoadFailed="loadFailed"
                OnPrevious="@(() => ShowAsync(date.AddDays(-1)))" OnNext="@(() => ShowAsync(date.AddDays(1)))" OnToday="@(() => ShowAsync(Today()))"
                UsualFoods="feed.Usual" UsualAddError="@feed.AddError" OnMealChanged="feed.LoadAsync" OnAddUsual="feed.AddAsync"
                OnAdd="OnAdd" OnScan="OnScan" OnEdit="OnEdit" OnRetry="LoadAsync" OnNavigate="OnNavigate" OnSettings="OpenSettingsAsync" />
@@ -34,6 +34,10 @@
     /// <summary>The day to open on the date strip, from the route's <c>date</c>. Null opens today. A change opens that day.</summary>
     [Parameter]
     public DateOnly? Date { get; set; }
+
+    /// <summary>The meal to show open, as if the person had opened it after an add; the route's <c>meal</c> carries it back from Serving. Applied when its value changes, and forgotten when <see cref="Date"/> changes.</summary>
+    [Parameter]
+    public Meal? OpenMeal { get; set; }
 
     /// <summary>Raised with the meal and day when a meal's + or the Add sheet's Search foods is tapped.</summary>
     [Parameter]

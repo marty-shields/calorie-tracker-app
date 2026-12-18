@@ -70,16 +70,17 @@ Feature: Dashboard
     Then Lunch is folded to one line with 1 item and its kcal
 
   @today
-  Scenario: After adding to a meal from search, Today opens with that meal's default fold
+  Scenario: After adding to a meal from search, Today opens with that meal open and the others folded
     Given I am on the Dashboard
-    When I tap the Breakfast header
-    Then Breakfast is open
     When I tap + on Breakfast
     And I search for "oat"
     And I open the first result
     And I tap Add
     Then I am on the Dashboard
-    And Breakfast is folded to one line with 1 item and its kcal
+    And Breakfast is open with its entry shown
+    And Lunch is folded to one line saying "Nothing logged"
+    And Dinner is folded to one line saying "Nothing logged"
+    And Snacks is folded to one line saying "Nothing logged"
 
   Scenario Outline: On any other day every meal starts folded and opens on tap
     Given I am on the Dashboard
