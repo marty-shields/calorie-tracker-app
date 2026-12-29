@@ -17,11 +17,11 @@
         {
             <LoadFailed Message="Couldn't search foods" TestId="food-search" OnRetry="OnRetry" />
         }
-        else if (string.IsNullOrWhiteSpace(Query) && Groups.Count == 0)
+        else if (string.IsNullOrWhiteSpace(Query) && ShownGroups.Count == 0)
         {
             <EmptyState Message="Search for a food" Hint="Type a name, like oats or cheddar." TestId="food-search-idle" />
         }
-        else if (Groups.Count == 0)
+        else if (ShownGroups.Count == 0)
         {
             <EmptyState Message="No foods match" Hint="Try another word." TestId="food-search-none" />
 
@@ -30,7 +30,7 @@
         else
         {
             <div class="groups" data-testid="food-results">
-                @foreach (var group in Groups)
+                @foreach (var group in ShownGroups)
                 {
                     var name = Key(group.Kind);
                     var open = Expanded.Contains(group.Kind);
@@ -135,7 +135,7 @@
     [Parameter]
     public Meal Meal { get; set; }
 
-    /// <summary>True when the search picks a food rather than adds one to a meal, as the recipe editor's Add ingredient does: the title reads "Add ingredient" and a tapped result is returned to the editor instead of opening Serving.</summary>
+    /// <summary>True when the search picks a food rather than adds one to a meal, as the recipe editor's Add ingredient does: the title reads "Add ingredient", a tapped result is returned to the editor instead of opening Serving, and the person's recipes are left out of every group — a recipe is never an ingredient.</summary>
     [Parameter]
     public bool PickMode { get; set; }
 
@@ -167,6 +167,14 @@
     [Parameter]
     public EventCallback OnRetry { get; set; }
 
+    /// <summary>The groups the screen shows. Pick mode leaves the person's recipes out of every group, whatever group a search put them in — a recipe is never an ingredient — and drops a group left without foods; normal search shows <see cref="Groups"/> as given.</summary>
+    private IReadOnlyList<FoodGroup> ShownGroups => !PickMode
+        ? Groups
+        : Groups
+            .Select(group => new FoodGroup(group.Kind, group.Foods.Where(listing => listing.Food.Source != FoodSource.Own).ToList()))
+            .Where(group => group.Foods.Count > 0)
+            .ToList();
+
     /// <summary>Whether the pinned "Search online" bar shows: text is typed, the list is not loading or failed, and the online search has not run for this text.</summary>
     private bool Pinned => !Loading && !Failed && !string.IsNullOrWhiteSpace(Query) && OnlineState == OnlineSearchState.Idle;
 
@@ -179,7 +187,7 @@
                     <Typography Variant="TextVariant.MutedSmall" As="TextElement.P" TestId="food-search-online-notice">@OnlineSearchNotice.Text</Typography>
                 </div>
             }
-            <AppButton Variant="@(Groups.Count == 0 ? ButtonVariant.Primary : ButtonVariant.Secondary)" FullWidth TestId="food-search-online" OnClick="SearchOnline">Search online</AppButton>
+            <AppButton Variant="@(ShownGroups.Count == 0 ? ButtonVariant.Primary : ButtonVariant.Secondary)" FullWidth TestId="food-search-online" OnClick="SearchOnline">Search online</AppButton>
         </div>;
 
     /// <summary>The online part under the local results, once the search has run for the typed text; nothing before.</summary>

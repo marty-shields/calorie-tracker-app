@@ -133,6 +133,7 @@ public static class ScreenStates
         new("Screens/FoodSearch", "Nothing typed with history", c => FoodSearch(c, groups: FoodSearchSamples.IdleRecent)),
         new("Screens/FoodSearch", "Nothing typed with favourites", c => FoodSearch(c, groups: FoodSearchSamples.IdleWithFavourites)),
         new("Screens/FoodSearch", "Your recipes", c => FoodSearch(c, groups: FoodSearchSamples.IdleWithRecipes)),
+        new("Screens/FoodSearch", "Pick mode", c => FoodSearch(c, groups: FoodSearchSamples.IdleWithRecipes, pick: true)),
         new("Screens/FoodSearch", "Nothing typed with favourites and more to show", c => FoodSearch(c, groups: FoodSearchSamples.IdleWithManyFavourites)),
         new("Screens/FoodSearch", "Add to a meal with favourites", c => FoodSearch(c, groups: FoodSearchSamples.IdleWithManyFavourites, meal: Meal.Breakfast)),
         new("Screens/FoodSearch", "Favourites expanded", c => FoodSearch(c, groups: FoodSearchSamples.IdleWithManyFavourites, meal: Meal.Breakfast, expanded: [FoodGroupKind.Favourites])),
@@ -205,12 +206,13 @@ public static class ScreenStates
     ];
 
     private static IReadOnlyList<IElement> FoodSearch(BunitContext context, string query = "", IReadOnlyList<FoodGroup>? groups = null, bool loading = false, bool failed = false, Meal meal = Meal.Lunch, FoodGroupKind[]? expanded = null,
-        OnlineSearchState online = OnlineSearchState.Idle, IReadOnlyList<OnlineProduct>? products = null, string? country = null, bool onlineExpanded = false, bool noticeVisible = false) =>
+        OnlineSearchState online = OnlineSearchState.Idle, IReadOnlyList<OnlineProduct>? products = null, string? country = null, bool onlineExpanded = false, bool noticeVisible = false, bool pick = false, DateOnly? date = null) =>
         Posted(context, null, null).Render<FoodSearchView>(p => p
             .Add(x => x.Meal, meal)
+            .Add(x => x.PickMode, pick)
             .Add(x => x.OnScan, () => { })
             .Add(x => x.OnBack, () => { })
-            .Add(x => x.Date, DashboardSamples.Today)
+            .Add(x => x.Date, date ?? (pick ? null : DashboardSamples.Today))
             .Add(x => x.Today, DashboardSamples.Today)
             .Add(x => x.Query, query)
             .Add(x => x.Groups, groups ?? [])

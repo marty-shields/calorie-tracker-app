@@ -186,7 +186,7 @@ busy_reason() {
     echo "${avail_mb} MB of memory free, need $MIN_FREE_MB"
   elif (( free_gb < MIN_FREE_GB )); then
     echo "${free_gb} GB of disk free, need $MIN_FREE_GB"
-  elif awk -v load="$load" -v cpus="$(nproc)" -v need="$EMULATOR_CORES" 'BEGIN { exit !(load + need > cpus) }'; then
+  elif awk -v la="$load" -v cpus="$(nproc)" -v need="$EMULATOR_CORES" 'BEGIN { exit !(la + need > cpus) }'; then
     echo "load average $load on $(nproc) CPUs, need $EMULATOR_CORES free"
   fi
 }

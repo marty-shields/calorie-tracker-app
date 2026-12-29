@@ -1,7 +1,7 @@
 # Own foods — recipes built from ingredients (plan, rev 3)
 
 Status: **rev 3**. All decisions are folded in (§9), including the final-weight hybrid you approved
-(§5). The companion wireframes `docs/own-foods-wireframes.html` (rev 4) are the visual source of
+(§5). The companion wireframes `docs/own-foods-wireframes.html` (rev 5) are the visual source of
 truth and each screen below references its frame: frame 1 = entry (§3), frame 2 = search group
 (§4.2), frame 3 = editor (§4.1), frame 4 = Serving (§4.3), frame 5 = delete confirm (§7). Nothing
 is built yet; on your go after this read, this is the build.
