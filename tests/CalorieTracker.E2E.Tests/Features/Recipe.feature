@@ -15,6 +15,6 @@ Feature: Create a recipe and log a slice of it
     When I tap Save on the recipe
     Then Serving is open for the recipe
     When I add my own serving "slice" of "106"
-    And I choose the serving "slice"
+    Then Serving shows the serving "slice"
     And I tap Add
     Then the snackbar says it was added to Lunch with the action "Undo"

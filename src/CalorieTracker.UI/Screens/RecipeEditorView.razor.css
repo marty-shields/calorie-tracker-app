@@ -10,11 +10,13 @@
     gap: var(--space-3);
 }
 
+/* The trailing NumberField and delete button keep their own width, bounded so the row's title column keeps the free room instead of being squeezed to a sliver. */
 .amount {
     display: flex;
     align-items: center;
     gap: var(--space-2);
     min-width: 0;
+    max-width: 20ch;
 }
 
 .totals {

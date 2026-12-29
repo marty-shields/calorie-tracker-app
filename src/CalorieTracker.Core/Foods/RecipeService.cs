@@ -79,7 +79,6 @@ public enum RecipeDeleteStatus
     Failed,
 }
 
-/// <summary>The result of deleting a recipe.</summary>
 public sealed record RecipeDeleteResult(RecipeDeleteStatus Status)
 {
     public static RecipeDeleteResult Deleted() =>
