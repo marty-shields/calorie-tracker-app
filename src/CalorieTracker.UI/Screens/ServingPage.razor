@@ -14,7 +14,7 @@
 @inject FavouriteService Favourites
 @inject ILogger<ServingPage> Logger
 
-<ServingView Favourite="star.IsFavourite" OnToggleFavourite="star.ToggleAsync" Food="food" Servings="offered" ServingId="chosen?.Id" OnServingChanged="ChangeServing"
+<ServingView Favourite="star.IsFavourite" OnToggleFavourite="star.ToggleAsync" OnEditRecipe="OnEditRecipe" Food="food" Servings="offered" ServingId="chosen?.Id" OnServingChanged="ChangeServing"
              AddingOwn="addingOwn" OwnLabel="@ownLabel" OwnAmount="ownAmount" OwnError="@ownError" SavingOwn="savingOwn"
              OnOwnOpen="OpenOwn" OnOwnLabelChanged="ChangeOwnLabel" OnOwnAmountChanged="ChangeOwnAmount" OnOwnSave="SaveOwnAsync" OnOwnCancel="CancelOwn" OnDeleteOwn="DeleteOwnAsync"
              Loading="loading" LoadFailed="loadFailed" Mode="mode" Amount="amount" Grams="Grams" Meal="meal" SuggestedAt="suggestedAt"
@@ -106,6 +106,10 @@
     /// <summary>Raised with the meal the entry was added to, once it is saved and its snackbar is posted.</summary>
     [Parameter]
     public EventCallback<Meal> OnAdded { get; set; }
+
+    /// <summary>Raised by the edit icon, shown for a food the person made (a recipe): the app opens the recipe editor for it.</summary>
+    [Parameter]
+    public EventCallback OnEditRecipe { get; set; }
 
     /// <summary>Raised by the back arrow and the Android back button.</summary>
     [Parameter]

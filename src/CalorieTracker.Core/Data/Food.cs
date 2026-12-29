@@ -6,6 +6,9 @@ public enum FoodSource
 {
     CoFID,
     OpenFoodFacts,
+
+    /// <summary>A recipe the person built in the app from other foods; appended, so it stores as 2.</summary>
+    Own,
 }
 
 /// <summary>What a food's nutrients are measured per 100 of.</summary>

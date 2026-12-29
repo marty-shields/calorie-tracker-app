@@ -11,7 +11,8 @@
             OnAdd="@(request => Navigation.GoTo(FoodSearchRoute.AddUrl(request.Meal, request.Date)))"
             OnScan="@(request => Navigation.GoTo(ScanRoute.AddUrl(request.Meal, request.Date)))"
             OnNavigate="@(destination => Navigation.GoTo(destination))"
-            OnSettings="@(() => Navigation.GoTo(SettingsRoute.Url("/" + Navigation.ToBaseRelativePath(Navigation.Uri))))" />
+            OnSettings="@(() => Navigation.GoTo(SettingsRoute.Url("/" + Navigation.ToBaseRelativePath(Navigation.Uri))))"
+            OnAddRecipe="@(() => Navigation.GoTo(RecipeEditorRoute.NewUrl()))" />
 
 @code {
     [SupplyParameterFromQuery(Name = "period")]

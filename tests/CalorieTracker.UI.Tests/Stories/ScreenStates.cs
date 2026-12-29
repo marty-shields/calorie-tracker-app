@@ -132,6 +132,7 @@ public static class ScreenStates
         new("Screens/FoodSearch", "Nothing typed", c => FoodSearch(c)),
         new("Screens/FoodSearch", "Nothing typed with history", c => FoodSearch(c, groups: FoodSearchSamples.IdleRecent)),
         new("Screens/FoodSearch", "Nothing typed with favourites", c => FoodSearch(c, groups: FoodSearchSamples.IdleWithFavourites)),
+        new("Screens/FoodSearch", "Your recipes", c => FoodSearch(c, groups: FoodSearchSamples.IdleWithRecipes)),
         new("Screens/FoodSearch", "Nothing typed with favourites and more to show", c => FoodSearch(c, groups: FoodSearchSamples.IdleWithManyFavourites)),
         new("Screens/FoodSearch", "Add to a meal with favourites", c => FoodSearch(c, groups: FoodSearchSamples.IdleWithManyFavourites, meal: Meal.Breakfast)),
         new("Screens/FoodSearch", "Favourites expanded", c => FoodSearch(c, groups: FoodSearchSamples.IdleWithManyFavourites, meal: Meal.Breakfast, expanded: [FoodGroupKind.Favourites])),
@@ -194,6 +195,12 @@ public static class ScreenStates
         new("Screens/Serving", "Loading", c => Serving(c, null, loading: true)),
         new("Screens/Serving", "Load failed", c => Serving(c, null, loadFailed: true)),
         new("Screens/Serving", "Food not found", c => Serving(c, null)),
+
+        new("Screens/RecipeEditor", "New recipe", c => RecipeEditor(c)),
+        new("Screens/RecipeEditor", "With ingredients", c => RecipeEditor(c, name: "Simple cake", ingredients: RecipeEditorSamples.Cake)),
+        new("Screens/RecipeEditor", "Final weight", c => RecipeEditor(c, name: "Simple cake", ingredients: RecipeEditorSamples.Cake, finalWeight: RecipeEditorSamples.Weighed)),
+        new("Screens/RecipeEditor", "Editing", c => RecipeEditor(c, name: "Simple cake", ingredients: RecipeEditorSamples.Cake, editing: true)),
+        new("Screens/RecipeEditor", "Save failed", c => RecipeEditor(c, name: "Simple cake", ingredients: RecipeEditorSamples.Cake, saveFailed: true)),
 
     ];
 
@@ -327,6 +334,24 @@ public static class ScreenStates
             .Add(x => x.OnNavigate, (NavDestination _) => { })
             .Add(x => x.OnAdd, (MealAddRequest _) => { })
             .Add(x => x.OnScan, (MealAddRequest _) => { }))
+            .FindAll("*");
+
+    private static IReadOnlyList<IElement> RecipeEditor(BunitContext context, string name = "", IReadOnlyList<RecipeIngredientRow>? ingredients = null, decimal? finalWeight = null, bool editing = false, bool saving = false, bool saveFailed = false) =>
+        context.Render<RecipeEditorView>(p => p
+            .Add(x => x.Name, name)
+            .Add(x => x.OnNameChanged, (string _) => { })
+            .Add(x => x.Ingredients, ingredients ?? [])
+            .Add(x => x.OnAmountChanged, (IngredientEdit _) => { })
+            .Add(x => x.OnRemoveIngredient, (int _) => { })
+            .Add(x => x.FinalWeightGrams, finalWeight)
+            .Add(x => x.OnFinalWeightChanged, (decimal? _) => { })
+            .Add(x => x.Editing, editing)
+            .Add(x => x.Saving, saving)
+            .Add(x => x.SaveFailed, saveFailed)
+            .Add(x => x.OnAddIngredient, () => { })
+            .Add(x => x.OnSave, () => { })
+            .Add(x => x.OnBack, () => { })
+            .Add(x => x.OnDelete, () => { }))
             .FindAll("*");
 
     /// <summary>Posts the message (with the action when given) to the context's snackbar before the screen renders, as another screen would; returns the context.</summary>

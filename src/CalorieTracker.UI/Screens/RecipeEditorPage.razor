@@ -1,0 +1,138 @@
+@using CalorieTracker.Core.Foods
+@inject RecipeService Recipes
+@inject RecipeEditorDraft Draft
+
+<RecipeEditorView Name="@name" OnNameChanged="ChangeName" Ingredients="@ingredients" OnAmountChanged="ChangeAmount" OnRemoveIngredient="RemoveIngredient" FinalWeightGrams="@finalWeight" OnFinalWeightChanged="ChangeFinalWeight" Editing="@editing" Dirty="@dirty" Saving="@saving" SaveFailed="@saveFailed" OnAddIngredient="OpenPicker" OnSave="SaveAsync" OnBack="HandleBack" OnDelete="DeleteAsync" />
+
+@code {
+    private string name = "";
+    private List<RecipeIngredientRow> ingredients = [];
+    private decimal? finalWeight;
+    private bool editing;
+    private bool dirty;
+    private bool saving;
+    private bool saveFailed;
+    private bool initialised;
+
+    /// <summary>The food id of the recipe being edited, or null for a new recipe.</summary>
+    [Parameter] public int? FoodId { get; set; }
+
+    /// <summary>Raised after a successful save, with the recipe's food id; the app opens Serving on it.</summary>
+    [Parameter] public EventCallback<int> OnSaved { get; set; }
+
+    /// <summary>Raised when the editor leaves without saving; the app returns to where it came from.</summary>
+    [Parameter] public EventCallback OnBack { get; set; }
+
+    /// <summary>Raised by Add ingredient; the app opens /foods in pick mode and comes back here.</summary>
+    [Parameter] public EventCallback OnAddIngredient { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (initialised)
+        {
+            return;
+        }
+
+        initialised = true;
+        editing = FoodId is not null;
+        Draft.Begin(FoodId);
+
+        if (Draft.HasContent)
+        {
+            name = Draft.Name;
+            ingredients = [.. Draft.Ingredients];
+            finalWeight = Draft.FinalWeightGrams;
+            dirty = true;
+        }
+        else if (FoodId is { } id)
+        {
+            var result = await Recipes.GetAsync(id);
+            if (result.Status == RecipeReadStatus.Found)
+            {
+                name = result.Food?.Name ?? "";
+                ingredients = result.Ingredients.Select((line, index) => new RecipeIngredientRow(index + 1, line.Food, (decimal)line.Amount)).ToList();
+                finalWeight = result.FinalWeightGrams is { } weight ? (decimal)weight : null;
+                Draft.Store(name, ingredients, finalWeight);
+            }
+        }
+    }
+
+    private void ChangeName(string value)
+    {
+        name = value;
+        dirty = true;
+    }
+
+    private void ChangeAmount(IngredientEdit edit)
+    {
+        var index = ingredients.FindIndex(row => row.LineId == edit.LineId);
+        if (index >= 0)
+        {
+            ingredients[index] = ingredients[index] with { Amount = edit.Amount };
+            dirty = true;
+        }
+    }
+
+    private void RemoveIngredient(int lineId)
+    {
+        ingredients.RemoveAll(row => row.LineId == lineId);
+        dirty = true;
+    }
+
+    private void ChangeFinalWeight(decimal? value)
+    {
+        finalWeight = value;
+        dirty = true;
+    }
+
+    private Task OpenPicker()
+    {
+        Draft.Store(name, ingredients, finalWeight);
+        return OnAddIngredient.InvokeAsync();
+    }
+
+    private async Task SaveAsync()
+    {
+        if (saving)
+        {
+            return;
+        }
+
+        saving = true;
+        saveFailed = false;
+        var inputs = ingredients.Select(row => new RecipeIngredientInput(row.Food.Id, (double)(row.Amount ?? 0m))).ToList();
+        var result = await Recipes.SaveAsync(name, inputs, (double?)finalWeight, FoodId);
+        saving = false;
+
+        if (result.Status == RecipeSaveStatus.Saved)
+        {
+            Draft.Clear();
+            await OnSaved.InvokeAsync(result.FoodId);
+        }
+        else
+        {
+            saveFailed = true;
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (FoodId is not { } id)
+        {
+            return;
+        }
+
+        var result = await Recipes.DeleteAsync(id);
+        if (result.Status == RecipeDeleteStatus.Deleted)
+        {
+            Draft.Clear();
+            await OnBack.InvokeAsync();
+        }
+    }
+
+    private Task HandleBack()
+    {
+        Draft.Clear();
+        return OnBack.InvokeAsync();
+    }
+}

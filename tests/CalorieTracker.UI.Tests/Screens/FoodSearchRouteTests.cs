@@ -43,7 +43,7 @@ public class FoodSearchRouteTests
     {
         var page = RepoFiles.Read("src", "CalorieTracker.App", "Components", "Pages", "Foods.razor");
 
-        Assert.That(page, Does.Contain("OnBack=\"@(() => Navigation.GoTo(date is { } day ? DashboardRoute.Url(day) : \"/\"))\""));
+        Assert.That(page, Does.Contain("OnBack=\"@(() => Navigation.GoTo(pick ? EditorUrl : date is { } day ? DashboardRoute.Url(day) : \"/\"))\""));
     }
 
     [Test]
@@ -92,7 +92,7 @@ public class FoodSearchRouteTests
     {
         var page = RepoFiles.Read("src", "CalorieTracker.App", "Components", "Pages", "Foods.razor");
 
-        Assert.That(page, Does.Contain("OnScan=\"@(typed => Navigation.GoTo(ScanRoute.AddUrl(meal, date, FoodSearchRoute.AddUrl(meal, date, typed))))\""));
+        Assert.That(page, Does.Contain("OnScan=\"@(typed => Navigation.GoTo(pick ? ScanRoute.AddUrl(meal, date, EditorUrl) : ScanRoute.AddUrl(meal, date, FoodSearchRoute.AddUrl(meal, date, typed))))\""));
     }
 
     [Test]

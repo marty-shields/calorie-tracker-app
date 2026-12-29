@@ -512,9 +512,9 @@ public class DatabaseInitializerTests
     }
 
     [Test]
-    public void CurrentVersion_IsTwenty()
+    public void CurrentVersion_IsTwentyOne()
     {
-        Assert.That(DatabaseInitializer.CurrentVersion, Is.EqualTo(20));
+        Assert.That(DatabaseInitializer.CurrentVersion, Is.EqualTo(21));
     }
 
     private const string ServingCheckedColumn = "SELECT name || ':' || type || ':' || \"notnull\" || ':' || pk FROM pragma_table_info('Food') WHERE name = 'ServingChecked'";

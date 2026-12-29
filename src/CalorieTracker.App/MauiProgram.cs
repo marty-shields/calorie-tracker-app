@@ -10,6 +10,7 @@ using CalorieTracker.Core.Logging;
 using CalorieTracker.Core.Services;
 using CalorieTracker.UI;
 using CalorieTracker.UI.Scanning;
+using CalorieTracker.UI.Screens;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.LifecycleEvents;
@@ -30,6 +31,8 @@ public static class MauiProgram
         builder.Services.AddUi();
         builder.Services.AddSingleton<IAppEnvironment, MauiAppEnvironment>();
         builder.Services.AddSingleton<IBarcodeScanner, CameraBarcodeScanner>();
+        // A singleton so the recipe being built survives the trip to the ingredient picker and back.
+        builder.Services.AddSingleton<RecipeEditorDraft>();
 
 #if DEBUG
         builder.Services.AddBlazorWebViewDeveloperTools();

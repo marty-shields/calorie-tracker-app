@@ -1,0 +1,35 @@
+@attribute [Stories(StoryTitles.Prefix + "Screens/RecipeEditor")]
+
+<Stories TComponent="RecipeEditorView" Layout="typeof(PhoneLayout)">
+
+    <Story Name="New recipe">
+        <Template>
+            <RecipeEditorView OnNameChanged="(string _) => { }" OnAmountChanged="(IngredientEdit _) => { }" OnRemoveIngredient="(int _) => { }" OnFinalWeightChanged="(decimal? _) => { }" OnAddIngredient="() => { }" OnSave="() => { }" OnBack="() => { }" OnDelete="() => { }" />
+        </Template>
+    </Story>
+
+    <Story Name="With ingredients">
+        <Template>
+            <RecipeEditorView Name="Simple cake" Ingredients="@RecipeEditorSamples.Cake" OnNameChanged="(string _) => { }" OnAmountChanged="(IngredientEdit _) => { }" OnRemoveIngredient="(int _) => { }" OnFinalWeightChanged="(decimal? _) => { }" OnAddIngredient="() => { }" OnSave="() => { }" OnBack="() => { }" OnDelete="() => { }" />
+        </Template>
+    </Story>
+
+    <Story Name="Final weight">
+        <Template>
+            <RecipeEditorView Name="Simple cake" Ingredients="@RecipeEditorSamples.Cake" FinalWeightGrams="@RecipeEditorSamples.Weighed" OnNameChanged="(string _) => { }" OnAmountChanged="(IngredientEdit _) => { }" OnRemoveIngredient="(int _) => { }" OnFinalWeightChanged="(decimal? _) => { }" OnAddIngredient="() => { }" OnSave="() => { }" OnBack="() => { }" OnDelete="() => { }" />
+        </Template>
+    </Story>
+
+    <Story Name="Editing">
+        <Template>
+            <RecipeEditorView Name="Simple cake" Ingredients="@RecipeEditorSamples.Cake" Editing="true" OnNameChanged="(string _) => { }" OnAmountChanged="(IngredientEdit _) => { }" OnRemoveIngredient="(int _) => { }" OnFinalWeightChanged="(decimal? _) => { }" OnAddIngredient="() => { }" OnSave="() => { }" OnBack="() => { }" OnDelete="() => { }" />
+        </Template>
+    </Story>
+
+    <Story Name="Save failed">
+        <Template>
+            <RecipeEditorView Name="Simple cake" Ingredients="@RecipeEditorSamples.Cake" SaveFailed="true" OnNameChanged="(string _) => { }" OnAmountChanged="(IngredientEdit _) => { }" OnRemoveIngredient="(int _) => { }" OnFinalWeightChanged="(decimal? _) => { }" OnAddIngredient="() => { }" OnSave="() => { }" OnBack="() => { }" OnDelete="() => { }" />
+        </Template>
+    </Story>
+
+</Stories>

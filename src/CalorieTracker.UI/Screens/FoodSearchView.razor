@@ -5,7 +5,7 @@
 @using CalorieTracker.Core.History
 @using CalorieTracker.Core.Summary
 @using CalorieTracker.UI.Models.Search
-<AppScreen Title="@($"Add to {Meal}")" Subtitle="@(Date is { } day ? DayLabel.For(day, Today) : null)" OnBack="OnBack" Toolbar="@(!Failed ? Tools : null)" BottomBar="@(Pinned ? PinnedBar : null)">
+<AppScreen Title="@(PickMode ? "Add ingredient" : $"Add to {Meal}")" Subtitle="@(Date is { } day ? DayLabel.For(day, Today) : null)" OnBack="OnBack" Toolbar="@(!Failed ? Tools : null)" BottomBar="@(Pinned ? PinnedBar : null)">
     <ChildContent>
         @if (Loading)
         {
@@ -134,6 +134,10 @@
     /// <summary>The meal being added to: the title reads "Add to Lunch", a back arrow leaves for where search was opened and no navigation bar shows.</summary>
     [Parameter]
     public Meal Meal { get; set; }
+
+    /// <summary>True when the search picks a food rather than adds one to a meal, as the recipe editor's Add ingredient does: the title reads "Add ingredient" and a tapped result is returned to the editor instead of opening Serving.</summary>
+    [Parameter]
+    public bool PickMode { get; set; }
 
     /// <summary>The day being added to, shown under the title such as "Today, 18 Nov". Null shows no day.</summary>
     [Parameter]
@@ -308,6 +312,7 @@
         FoodGroupKind.Usual => $"Usual for {Meal.ToString().ToLowerInvariant()}",
         FoodGroupKind.Recent => "Recent",
         FoodGroupKind.Diary => "From your diary",
+        FoodGroupKind.Recipes => "Your recipes",
         FoodGroupKind.Common => "Common",
         _ => "Branded",
     };

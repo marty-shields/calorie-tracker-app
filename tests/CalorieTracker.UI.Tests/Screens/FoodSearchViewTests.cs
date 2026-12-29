@@ -60,6 +60,20 @@ public class FoodSearchViewTests : ComponentTestBase
         Assert.That(cut.FindAll("[data-testid=food-group-online-list] [data-testid^=food-online-]"), Is.Not.Empty);
     }
 
+    [Test]
+    public void RecipesGroup_ShowsUnderItsOwnHeading_WithItsOwnTestId()
+    {
+        var cut = Context.Render<FoodSearchView>(p => p
+            .Add(x => x.Query, "cake")
+            .Add(x => x.Groups, new[] { new FoodGroup(FoodGroupKind.Recipes, [Listing(401), Listing(402)]) }));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Find("h2[data-testid=food-group-recipes]").TextContent, Is.EqualTo("Your recipes"));
+            Assert.That(cut.FindAll("[data-testid=food-group-recipes-list] [data-testid^=food-result-]"), Has.Count.EqualTo(2));
+        });
+    }
+
     private static FoodListing Listing(int id) => new(new Food { Id = id, Name = $"Food {id}", Unit = FoodUnit.Gram, Kcal = 100 }, null);
 
     private static string Bar(IRenderedComponent<FoodSearchView> cut) => cut.Find("footer [data-testid=food-search-online-bar]").InnerHtml;

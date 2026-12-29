@@ -68,10 +68,11 @@ internal sealed partial class FoodSearch(FoodStore store, FoodHistoryService his
             {
                 Group(FoodGroupKind.Favourites, favourite),
                 Group(FoodGroupKind.Diary, diary),
+                Group(FoodGroupKind.Recipes, rest.Where(l => l.Food.Source == FoodSource.Own)),
                 Group(FoodGroupKind.Common, rest.Where(l => l.Food.Source == FoodSource.CoFID)),
                 Group(FoodGroupKind.Branded, rest.Where(l => l.Food.Source == FoodSource.OpenFoodFacts)),
             };
-            Log.Grouped(logger, terms.Count, groups[0].Total, groups[1].Total, groups[2].Total, groups[3].Total);
+            Log.Grouped(logger, terms.Count, groups[0].Total, groups[1].Total, groups[2].Total, groups[3].Total, groups[4].Total);
             return FoodGroupsResult.Found(groups);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -111,13 +112,22 @@ internal sealed partial class FoodSearch(FoodStore store, FoodHistoryService his
                 .OrderBy(l => SearchFolding.Fold(FoodDisplay.Of(l.Food).Title), StringComparer.Ordinal)
                 .ThenBy(l => l.Food.Id)
                 .ToList();
+            // Recipes the person built, minus the ones already shown as a favourite, usual or recent: one read of the Own rows, A–Z like the favourites.
+            var shownIds = favouriteIds.Union(usualRows.Select(h => h.FoodId)).Union(recentRows.Select(h => h.FoodId)).ToHashSet();
+            var recipeListings = (await store.ListBySourceAsync(FoodSource.Own, ct).WaitAsync(ct))
+                .Where(food => !shownIds.Contains(food.Id))
+                .OrderBy(food => SearchFolding.Fold(FoodDisplay.Of(food).Title), StringComparer.Ordinal)
+                .ThenBy(food => food.Id)
+                .Select(food => new FoodListing(food, null))
+                .ToList();
             var groups = new[]
             {
                 Group(FoodGroupKind.Favourites, favouriteListings, int.MaxValue),
                 Group(FoodGroupKind.Usual, Listings(usualRows, foods), int.MaxValue),
+                Group(FoodGroupKind.Recipes, recipeListings, int.MaxValue),
                 Group(FoodGroupKind.Recent, Listings(recentRows, foods), int.MaxValue),
             };
-            Log.Suggested(logger, groups[0].Foods.Count, groups[1].Foods.Count, groups[2].Foods.Count);
+            Log.Suggested(logger, groups[0].Foods.Count, groups[1].Foods.Count, groups[2].Foods.Count, groups[3].Foods.Count);
             return FoodGroupsResult.Found(groups);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -167,11 +177,11 @@ internal sealed partial class FoodSearch(FoodStore store, FoodHistoryService his
 
     private static partial class Log
     {
-        [LoggerMessage((int)CoreEvent.FoodSearchGrouped, LogLevel.Debug, "Grouped food search with {TermCount} terms found {FavouriteCount} favourite, {DiaryCount} diary, {CommonCount} common and {BrandedCount} branded foods")]
-        public static partial void Grouped(ILogger logger, int termCount, int favouriteCount, int diaryCount, int commonCount, int brandedCount);
+        [LoggerMessage((int)CoreEvent.FoodSearchGrouped, LogLevel.Debug, "Grouped food search with {TermCount} terms found {FavouriteCount} favourite, {DiaryCount} diary, {RecipeCount} recipe, {CommonCount} common and {BrandedCount} branded foods")]
+        public static partial void Grouped(ILogger logger, int termCount, int favouriteCount, int diaryCount, int recipeCount, int commonCount, int brandedCount);
 
-        [LoggerMessage((int)CoreEvent.FoodSuggested, LogLevel.Debug, "Foods before typing: {FavouriteCount} favourite, {UsualCount} usual and {RecentCount} recent")]
-        public static partial void Suggested(ILogger logger, int favouriteCount, int usualCount, int recentCount);
+        [LoggerMessage((int)CoreEvent.FoodSuggested, LogLevel.Debug, "Foods before typing: {FavouriteCount} favourite, {UsualCount} usual, {RecipeCount} recipe and {RecentCount} recent")]
+        public static partial void Suggested(ILogger logger, int favouriteCount, int usualCount, int recipeCount, int recentCount);
 
         [LoggerMessage((int)CoreEvent.FoodSearched, LogLevel.Debug, "Food search with {TermCount} terms found {ResultCount} foods")]
         public static partial void Searched(ILogger logger, int termCount, int resultCount);

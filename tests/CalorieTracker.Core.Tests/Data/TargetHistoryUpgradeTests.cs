@@ -70,7 +70,7 @@ public class TargetHistoryUpgradeTests
             Assert.That(await connection.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM Food"), Is.EqualTo(1));
             Assert.That(await connection.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM DiaryEntry"), Is.EqualTo(1));
             Assert.That(await connection.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM Favourite"), Is.EqualTo(1));
-            Assert.That(await connection.ExecuteScalarAsync<int>("PRAGMA user_version"), Is.EqualTo(20));
+            Assert.That(await connection.ExecuteScalarAsync<int>("PRAGMA user_version"), Is.EqualTo(21));
         });
     }
 
