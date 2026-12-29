@@ -1,6 +1,7 @@
 Feature: Create a recipe and log a slice of it
   A recipe is built from foods the person already has; saving it opens Serving for the new recipe, where a slice is logged through the existing Add-your-own-serving. The clock is pinned to midday so the meal the recipe save guesses is Lunch.
 
+  @today
   Scenario: Create a recipe and log a slice of it
     Given I am on the Dashboard
     And the app clock reads 12:00

@@ -591,6 +591,17 @@ public class DashboardViewTests : ComponentTestBase
     }
 
     [Test]
+    public async Task NewRecipeButton_RaisesOnAddRecipe()
+    {
+        var added = false;
+        var cut = Render(DashboardSamples.Loaded, p => p.Add(x => x.OnAddRecipe, () => added = true));
+
+        await cut.Find("[data-testid=new-recipe]").ClickAsync();
+
+        Assert.That(added, Is.True);
+    }
+
+    [Test]
     public void ASnackbarPostedBeforeTheScreenOpens_Shows()
     {
         Context.Services.GetRequiredService<SnackbarService>().Show("Oats added to Lunch", "Undo", () => Task.CompletedTask);

@@ -121,7 +121,7 @@
     /// <summary>Raised by Add ingredient; the page opens /foods in pick mode.</summary>
     [Parameter] public EventCallback OnAddIngredient { get; set; }
 
-    /// <summary>Raised by Save once the name and at least one ingredient are in.</summary>
+    /// <summary>Raised by Save once the name is in and at least one ingredient has an amount above 0.</summary>
     [Parameter] public EventCallback OnSave { get; set; }
 
     /// <summary>Raised by Back when there are no unsaved changes, and by the discard dialog's confirm.</summary>
@@ -134,10 +134,10 @@
         [.. Ingredients.Select(row => new RecipeIngredientLine(row.Food, (double)(row.Amount ?? 0m)))],
         (double?)FinalWeightGrams);
 
-    private bool CanSave => Name.Trim().Length > 0 && Ingredients.Count > 0 && Ingredients.All(row => row.Amount is > 0);
+    private bool CanSave => Name.Trim().Length > 0 && Ingredients.Any(row => row.Amount is > 0);
 
     private string DeleteMessage => Ingredients.Count == 0
-        ? "This recipe has no ingredients. It will be removed from your diary too."
+        ? "This recipe has no ingredients. It will be removed from your recipes. Entries you have already logged stay."
         : "The recipe will be removed from your recipes. Entries you have already logged stay.";
 
     private Task Back()

@@ -9,6 +9,8 @@ namespace CalorieTracker.UI.Tests.Screens;
 
 public class ServingViewTests : ComponentTestBase
 {
+    private static readonly Food Cake = new() { Id = 21, Name = "Simple cake", Source = FoodSource.Own, Unit = FoodUnit.Gram, Kcal = 143, ProteinG = 6.5, CarbsG = 23.5, FatG = 2.5 };
+
     private IRenderedComponent<ServingView> Render(Food? food, EntryMode mode = EntryMode.Servings, decimal? amount = 1, double? grams = 201.8, Meal meal = Meal.Lunch,
         TimeOnly? suggestedAt = null, bool saving = false, bool saveFailed = false, Action<ComponentParameterCollectionBuilder<ServingView>>? more = null, IReadOnlyList<StoredServing>? servings = null) =>
         Context.Render<ServingView>(p =>
@@ -88,6 +90,31 @@ public class ServingViewTests : ComponentTestBase
         {
             Assert.That(Text(cut, "serving-per"), Does.StartWith("Per 100 ml · 47 kcal"));
             Assert.That(Text(cut, "serving-amount-unit"), Is.EqualTo("ml"));
+        });
+    }
+
+    [Test]
+    public void OwnFood_ShowsTheEditRecipeIcon_AndTappingItRaisesOnEditRecipe()
+    {
+        var edited = 0;
+        var cut = Render(Cake, more: p => p.Add(x => x.OnEditRecipe, () => edited++));
+
+        cut.Find("[data-testid=serving-edit-recipe]").Click();
+
+        Assert.That(edited, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void CoFidFood_ShowsNoEditRecipeIcon() =>
+        Assert.That(Render(ScreenStates.Cheddar, EntryMode.Grams, 30, 30).FindAll("[data-testid=serving-edit-recipe]"), Is.Empty);
+
+    [Test]
+    public void EditRecipeIcon_IsHiddenWhileLoadingOrLoadFailed()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(Render(Cake, more: p => p.Add(x => x.Loading, true)).FindAll("[data-testid=serving-edit-recipe]"), Is.Empty);
+            Assert.That(Render(Cake, more: p => p.Add(x => x.LoadFailed, true)).FindAll("[data-testid=serving-edit-recipe]"), Is.Empty);
         });
     }
 

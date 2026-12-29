@@ -47,7 +47,8 @@ internal sealed class RecipeStore(SQLiteAsyncConnection connection, DatabaseGate
 
     /// <summary>
     /// Saves a recipe. With <paramref name="foodId"/> null it inserts the food row (source Own, unit grams, type food, search text folded from the name) and the recipe beside it;
-    /// with an id it updates that food's name, per-100 values and the recipe's final weight. Either way the ingredient rows are replaced and the per-100 values are recomputed from them with <see cref="RecipeMath"/>.
+    /// with an id the food must already be a recipe (source Own or a Recipe row), or nothing is written and the outcome is <see cref="SaveRecipeOutcome.FoodNotFound"/>; otherwise it updates that food's name, per-100 values and the recipe's final weight.
+    /// Either way the ingredient rows are replaced and the per-100 values are recomputed from them with <see cref="RecipeMath"/>.
     /// The name is used as passed (trimmed by the caller). Ingredient foods are read and checked before anything is written, so a missing one leaves the database untouched.
     /// Returns the outcome with the saved food's id, or zero when nothing was saved.
     /// </summary>
@@ -61,8 +62,9 @@ internal sealed class RecipeStore(SQLiteAsyncConnection connection, DatabaseGate
                 Food? food;
                 if (foodId is { } id)
                 {
+                    // The edit path only rewrites a food that is a recipe; a hand-built /recipes?food=<id> link on any other food leaves it alone.
                     food = db.Table<Food>().Where(f => f.Id == id).FirstOrDefault();
-                    if (food is null)
+                    if (food is null || (food.Source != FoodSource.Own && !db.Table<Recipe>().Any(r => r.RecipeFoodId == id)))
                     {
                         return;
                     }
@@ -132,7 +134,7 @@ internal sealed class RecipeStore(SQLiteAsyncConnection connection, DatabaseGate
             return (outcome, savedId);
         });
 
-    /// <summary>Deletes the recipe with this food id: its food row with its ingredient, serving and favourite rows, but never its diary entries, which keep what they logged. True when a food with that id existed.</summary>
+    /// <summary>Deletes the recipe with this food id: its food row with its ingredient, serving and favourite rows, and the ingredient rows of other recipes that pointed at it, but never its diary entries, which keep what they logged. True when a food with that id existed.</summary>
     public Task<bool> DeleteAsync(int foodId) =>
         gate.RunAsync(async () =>
         {
@@ -146,6 +148,7 @@ internal sealed class RecipeStore(SQLiteAsyncConnection connection, DatabaseGate
                 }
 
                 db.Execute("DELETE FROM RecipeIngredient WHERE RecipeFoodId = ?", foodId);
+                db.Execute("DELETE FROM RecipeIngredient WHERE IngredientFoodId = ?", foodId);
                 db.Execute("DELETE FROM Recipe WHERE RecipeFoodId = ?", foodId);
                 db.Execute("DELETE FROM Serving WHERE FoodId = ?", foodId);
                 db.Execute("DELETE FROM Favourite WHERE FoodId = ?", foodId);

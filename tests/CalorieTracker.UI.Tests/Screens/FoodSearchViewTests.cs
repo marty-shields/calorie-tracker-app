@@ -9,11 +9,12 @@ namespace CalorieTracker.UI.Tests.Screens;
 public class FoodSearchViewTests : ComponentTestBase
 {
     private IRenderedComponent<FoodSearchView> Render(string query = "cola", bool matches = true, OnlineSearchState state = OnlineSearchState.Idle,
-        bool notice = false, bool loading = false, bool failed = false, Action? onSearch = null) =>
+        bool notice = false, bool loading = false, bool failed = false, Action? onSearch = null, bool pick = false) =>
         Context.Render<FoodSearchView>(p => p
             .Add(x => x.Meal, Meal.Lunch)
             .Add(x => x.Today, new DateOnly(2026, 11, 19))
             .Add(x => x.Query, query)
+            .Add(x => x.PickMode, pick)
             .Add(x => x.Groups, matches ? FoodSearchSamples.ColaStored : [])
             .Add(x => x.OnlineState, state)
             .Add(x => x.OnlineProducts, state == OnlineSearchState.Results ? FoodSearchSamples.OnlineFew : [])
@@ -71,6 +72,18 @@ public class FoodSearchViewTests : ComponentTestBase
         {
             Assert.That(cut.Find("h2[data-testid=food-group-recipes]").TextContent, Is.EqualTo("Your recipes"));
             Assert.That(cut.FindAll("[data-testid=food-group-recipes-list] [data-testid^=food-result-]"), Has.Count.EqualTo(2));
+        });
+    }
+
+    [Test]
+    public void PickMode_IsTitledAddIngredient_NotTheMeal()
+    {
+        var cut = Render(pick: true);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Find("[data-testid=screen-title]").TextContent.Trim(), Is.EqualTo("Add ingredient"));
+            Assert.That(Render().Find("[data-testid=screen-title]").TextContent.Trim(), Is.EqualTo("Add to Lunch"));
         });
     }
 

@@ -123,6 +123,8 @@ public class RecipeServiceTests
             Assert.That((await service.SaveAsync("Porridge", [], null)).Status, Is.EqualTo(RecipeSaveStatus.Rejected));
             Assert.That((await service.SaveAsync("Porridge", [new RecipeIngredientInput(oats, -5)], null)).Status, Is.EqualTo(RecipeSaveStatus.Rejected));
             Assert.That((await service.SaveAsync("Porridge", [new RecipeIngredientInput(oats, double.NaN)], null)).Status, Is.EqualTo(RecipeSaveStatus.Rejected));
+            Assert.That((await service.SaveAsync("Porridge", [new RecipeIngredientInput(oats, double.PositiveInfinity)], null)).Status, Is.EqualTo(RecipeSaveStatus.Rejected));
+            Assert.That((await service.SaveAsync("Porridge", one, double.PositiveInfinity)).Status, Is.EqualTo(RecipeSaveStatus.Rejected));
             Assert.That((await service.SaveAsync(new string('a', FoodService.MaxNameLength + 1), one, null)).Status, Is.EqualTo(RecipeSaveStatus.Rejected));
             Assert.That((await service.SaveAsync("Porridge", one, 0)).Status, Is.EqualTo(RecipeSaveStatus.Rejected));
             Assert.That((await service.SaveAsync("Porridge", one, -10)).Status, Is.EqualTo(RecipeSaveStatus.Rejected));
@@ -184,11 +186,32 @@ public class RecipeServiceTests
     }
 
     [Test]
+    public async Task Save_WithANonRecipeFoodToEdit_ReturnsFoodNotFound_AndLeavesItAlone()
+    {
+        var oats = await Ingredient("Oats", 379);
+        var flour = await Ingredient("Flour", 341);
+
+        var result = await service.SaveAsync("Fake porridge", [new RecipeIngredientInput(flour, 100)], null, oats);
+
+        Assert.Multiple(async () =>
+        {
+            Assert.That(result.Status, Is.EqualTo(RecipeSaveStatus.FoodNotFound));
+            var food = await connection.Table<Food>().Where(f => f.Id == oats).FirstOrDefaultAsync();
+            Assert.That(food!.Name, Is.EqualTo("Oats"));
+            Assert.That(food.Kcal, Is.EqualTo(379));
+            Assert.That(await Count("Recipe"), Is.Zero);
+            Assert.That(await Count("RecipeIngredient"), Is.Zero);
+        });
+    }
+
+    [Test]
     public async Task Delete_RemovesTheRecipeFood_AndKeepsTheDiaryEntries()
     {
         var oats = await Ingredient("Oats", 379);
         var created = await service.SaveAsync("Porridge", [new RecipeIngredientInput(oats, 80)], null);
         await connection.InsertAsync(new DiaryEntry { Date = "2031-07-19", Meal = Meal.Lunch, FoodId = created.FoodId, Amount = 100 });
+        await connection.InsertAsync(new Serving { FoodId = created.FoodId, Label = "bowl", Amount = 80, Source = ServingSource.User });
+        await connection.InsertAsync(new Favourite { FoodId = created.FoodId, CreatedAt = DateTimeOffset.UtcNow });
 
         var deleted = await service.DeleteAsync(created.FoodId);
 
@@ -198,8 +221,29 @@ public class RecipeServiceTests
             Assert.That(await Count("Food"), Is.EqualTo(1));
             Assert.That(await Count("Recipe"), Is.Zero);
             Assert.That(await Count("RecipeIngredient"), Is.Zero);
+            Assert.That(await connection.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM Serving WHERE FoodId = ?", created.FoodId), Is.Zero);
+            Assert.That(await connection.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM Favourite WHERE FoodId = ?", created.FoodId), Is.Zero);
             // The diary entry keeps what it logged; only the ingredient food is left.
             Assert.That(await connection.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM DiaryEntry WHERE FoodId = ?", created.FoodId), Is.EqualTo(1));
+        });
+    }
+
+    [Test]
+    public async Task Delete_DropsTheIngredientRowsOfRecipesThatUsedTheRecipe()
+    {
+        var oats = await Ingredient("Oats", 379);
+        var cake = await service.SaveAsync("Simple cake", [new RecipeIngredientInput(oats, 100)], null);
+        var soup = await service.SaveAsync("Oat soup", [new RecipeIngredientInput(cake.FoodId, 200), new RecipeIngredientInput(oats, 50)], null);
+
+        var deleted = await service.DeleteAsync(cake.FoodId);
+
+        Assert.Multiple(async () =>
+        {
+            Assert.That(deleted.Status, Is.EqualTo(RecipeDeleteStatus.Deleted));
+            Assert.That(await connection.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM RecipeIngredient WHERE IngredientFoodId = ?", cake.FoodId), Is.Zero);
+            var read = await service.GetAsync(soup.FoodId);
+            Assert.That(read.Status, Is.EqualTo(RecipeReadStatus.Found));
+            Assert.That(read.Ingredients.Select(i => i.Food.Name), Is.EqualTo(new[] { "Oats" }));
         });
     }
 
@@ -226,6 +270,22 @@ public class RecipeServiceTests
             var food = await connection.Table<Food>().Where(f => f.Id == created.FoodId).FirstOrDefaultAsync();
             // 80 g of 400 per 100 is 320 kcal over 80 g, so 400 per 100.
             Assert.That(food!.Kcal, Is.EqualTo(400));
+        });
+    }
+
+    [Test]
+    public async Task RecomputeAll_RemovesARecipeRowWhoseFoodIsGone()
+    {
+        var oats = await Ingredient("Oats", 379);
+        var created = await service.SaveAsync("Porridge", [new RecipeIngredientInput(oats, 80)], null);
+        await connection.ExecuteAsync("DELETE FROM Food WHERE Id = ?", created.FoodId);
+
+        var recomputed = await service.RecomputeAllAsync();
+
+        Assert.Multiple(async () =>
+        {
+            Assert.That(recomputed, Is.Zero);
+            Assert.That(await Count("Recipe"), Is.Zero);
         });
     }
 

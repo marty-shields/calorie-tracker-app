@@ -92,7 +92,17 @@ public class FoodSearchRouteTests
     {
         var page = RepoFiles.Read("src", "CalorieTracker.App", "Components", "Pages", "Foods.razor");
 
-        Assert.That(page, Does.Contain("OnScan=\"@(typed => Navigation.GoTo(pick ? ScanRoute.AddUrl(meal, date, EditorUrl) : ScanRoute.AddUrl(meal, date, FoodSearchRoute.AddUrl(meal, date, typed))))\""));
+        Assert.That(page, Does.Contain("OnScan=\"@(typed => Navigation.GoTo(pick ? ScanRoute.PickUrl(meal, date, EditorUrl) : ScanRoute.AddUrl(meal, date, FoodSearchRoute.AddUrl(meal, date, typed))))\""));
+    }
+
+    [Test]
+    public void PickUrl_MarksPickMode_AndEscapesTheBackRoute()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(FoodSearchRoute.PickUrl(), Is.EqualTo("/foods?pick=1"));
+            Assert.That(FoodSearchRoute.PickUrl("/recipes?food=42"), Is.EqualTo("/foods?pick=1&back=%2Frecipes%3Ffood%3D42"));
+        });
     }
 
     [Test]

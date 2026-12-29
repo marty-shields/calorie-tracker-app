@@ -17,20 +17,24 @@ public class TrendsViewTests : ComponentTestBase
     private int previous;
     private int next;
 
-    private IRenderedComponent<TrendsView> Render(TrendsPeriod period, DateOnly start, TrendsReport? report, bool loading = false, bool failed = false) =>
-        Context.Render<TrendsView>(p => p
-            .Add(x => x.Period, period)
-            .Add(x => x.Start, start)
-            .Add(x => x.Today, Today)
-            .Add(x => x.Report, report)
-            .Add(x => x.Loading, loading)
-            .Add(x => x.LoadFailed, failed)
-            .Add(x => x.OnSelectDay, EventCallback.Factory.Create<DateOnly>(this, days.Add))
-            .Add(x => x.OnSelectWeek, EventCallback.Factory.Create<DateOnly>(this, weeks.Add))
-            .Add(x => x.OnSelectMonth, EventCallback.Factory.Create<DateOnly>(this, months.Add))
-            .Add(x => x.OnPeriodChanged, EventCallback.Factory.Create<TrendsPeriod>(this, periods.Add))
-            .Add(x => x.OnPrevious, EventCallback.Factory.Create(this, () => previous++))
-            .Add(x => x.OnNext, EventCallback.Factory.Create(this, () => next++)));
+    private IRenderedComponent<TrendsView> Render(TrendsPeriod period, DateOnly start, TrendsReport? report, bool loading = false, bool failed = false,
+        Action<ComponentParameterCollectionBuilder<TrendsView>>? more = null) =>
+        Context.Render<TrendsView>(p =>
+        {
+            p.Add(x => x.Period, period)
+                .Add(x => x.Start, start)
+                .Add(x => x.Today, Today)
+                .Add(x => x.Report, report)
+                .Add(x => x.Loading, loading)
+                .Add(x => x.LoadFailed, failed)
+                .Add(x => x.OnSelectDay, EventCallback.Factory.Create<DateOnly>(this, days.Add))
+                .Add(x => x.OnSelectWeek, EventCallback.Factory.Create<DateOnly>(this, weeks.Add))
+                .Add(x => x.OnSelectMonth, EventCallback.Factory.Create<DateOnly>(this, months.Add))
+                .Add(x => x.OnPeriodChanged, EventCallback.Factory.Create<TrendsPeriod>(this, periods.Add))
+                .Add(x => x.OnPrevious, EventCallback.Factory.Create(this, () => previous++))
+                .Add(x => x.OnNext, EventCallback.Factory.Create(this, () => next++));
+            more?.Invoke(p);
+        });
 
     private IRenderedComponent<TrendsView> Week() => Render(TrendsPeriod.Week, new(2026, 11, 9), TrendsSamples.Week);
 
@@ -55,6 +59,17 @@ public class TrendsViewTests : ComponentTestBase
             Assert.That(cut.Find("[aria-current=page]").GetAttribute("data-testid"), Is.EqualTo("trends-link"));
             Assert.That(cut.FindAll("nav button").Select(b => b.GetAttribute("data-testid")), Is.EqualTo(new[] { "today-link", "add-button", "trends-link" }));
         });
+    }
+
+    [Test]
+    public async Task NewRecipeButton_RaisesOnAddRecipe()
+    {
+        var added = false;
+        var cut = Render(TrendsPeriod.Week, new(2026, 11, 9), TrendsSamples.Week, more: p => p.Add(x => x.OnAddRecipe, EventCallback.Factory.Create(this, () => added = true)));
+
+        await cut.Find("[data-testid=new-recipe]").ClickAsync();
+
+        Assert.That(added, Is.True);
     }
 
     [Test]

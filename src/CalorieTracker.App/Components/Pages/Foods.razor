@@ -14,7 +14,7 @@
    pick=1 opens search in pick mode (the recipe editor's Add ingredient): back names the editor to return to, and a tapped result is added to the recipe draft and returned there instead of opening Serving. *@
 <FoodSearchPage Meal="meal" Date="date" InitialQuery="@Query" PickMode="pick"
                 OnAdd="Add" OnBack="@(() => Navigation.GoTo(pick ? EditorUrl : date is { } day ? DashboardRoute.Url(day) : "/"))"
-                OnScan="@(typed => Navigation.GoTo(pick ? ScanRoute.AddUrl(meal, date, EditorUrl) : ScanRoute.AddUrl(meal, date, FoodSearchRoute.AddUrl(meal, date, typed))))" />
+                OnScan="@(typed => Navigation.GoTo(pick ? ScanRoute.PickUrl(meal, date, EditorUrl) : ScanRoute.AddUrl(meal, date, FoodSearchRoute.AddUrl(meal, date, typed))))" />
 
 @code {
     [SupplyParameterFromQuery(Name = "meal")]

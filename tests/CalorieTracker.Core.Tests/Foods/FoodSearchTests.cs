@@ -898,6 +898,25 @@ public class FoodSearchTests
     }
 
     [Test]
+    public async Task Suggest_OwnFoodAlsoLogged_StaysUnderItsOwnGroup_AndNotInRecipes()
+    {
+        await Add("Zed cake", "zed cake", FoodSource.Own);
+        await Add("Zed soup", "zed soup");
+        await Log("Zed cake", Meal.Breakfast, 40, daysAgo: 1);
+        await Log("Zed cake", Meal.Breakfast, 50);
+        await Log("Zed soup", Meal.Lunch, 300);
+
+        var result = await search.SuggestAsync(Meal.Breakfast);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Names(result, FoodGroupKind.Usual), Is.EqualTo(new[] { "Zed cake" }));
+            Assert.That(Names(result, FoodGroupKind.Recent), Is.EqualTo(new[] { "Zed soup" }));
+            Assert.That(result.Groups.Select(g => g.Kind), Does.Not.Contain(FoodGroupKind.Recipes));
+        });
+    }
+
+    [Test]
     public async Task Suggest_EmptyDiary_HasNoGroups()
     {
         await Add("Zed oats", "zed oats");
