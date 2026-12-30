@@ -3,7 +3,7 @@ using CalorieTracker.Core.Data;
 namespace CalorieTracker.UI.Screens;
 
 /// <summary>One ingredient row of the recipe being built: the picked food and the amount in that food's own unit (g or ml), with a line id that names the row's controls.</summary>
-/// <param name="Amount">Grams or millilitres; null until the person types one. Millilitres count as 1 g in the totals (plan §5).</param>
+/// <param name="Amount">Grams or millilitres; null until the person types one. Millilitres count as 1 g in the totals.</param>
 public sealed record RecipeIngredientRow(int LineId, Food Food, decimal? Amount);
 
 /// <summary>An amount typed into an ingredient row, named by its line id so the editor updates the right row.</summary>

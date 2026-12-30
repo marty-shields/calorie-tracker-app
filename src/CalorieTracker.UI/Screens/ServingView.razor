@@ -9,7 +9,7 @@
         {
             <IconButton Icon="FavouriteStar.IconFor(favourite)" AriaLabel="@FavouriteStar.LabelFor(favourite)" Pressed="favourite" TestId="serving-favourite" OnClick="OnToggleFavourite" />
         }
-        @if (Food is { Source: FoodSource.Own } && !Loading && !LoadFailed)
+        @if (Food is { Source: FoodSource.CustomCreated } && !Loading && !LoadFailed)
         {
             <IconButton Icon="IconName.Edit" AriaLabel="Edit recipe" TestId="serving-edit-recipe" OnClick="OnEditRecipe" />
         }

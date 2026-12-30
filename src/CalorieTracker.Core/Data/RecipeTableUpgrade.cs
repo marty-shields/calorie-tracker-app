@@ -2,7 +2,7 @@ using SQLite;
 
 namespace CalorieTracker.Core.Data;
 
-/// <summary>Step 21: creates the empty <c>RecipeIngredient</c> and <c>Recipe</c> tables (a recipe is a <c>Food</c> row of source Own, with its ingredient rows and its optional weighed final weight beside them). Foods, diary and favourites are untouched. Safe to run again.</summary>
+/// <summary>Step 21: creates the empty <c>RecipeIngredient</c> and <c>Recipe</c> tables (a recipe is a <c>Food</c> row of source CustomCreated, with its ingredient rows and its optional weighed final weight beside them). Foods, diary and favourites are untouched. Safe to run again.</summary>
 internal sealed class RecipeTableUpgrade : ISchemaUpgrade
 {
     public int Version => 21;

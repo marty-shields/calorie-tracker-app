@@ -70,8 +70,8 @@ public static class FoodSearchSamples
     /// <summary>Two recipes the person made, each stored as its own food, shown under Your recipes.</summary>
     public static IReadOnlyList<Food> RecipeFoods { get; } =
     [
-        new() { Id = 401, Name = "Simple cake", Source = FoodSource.Own, SourceId = "recipe-401", Unit = FoodUnit.Gram, Kcal = 142.9, ProteinG = 6.5, CarbsG = 23.5, FatG = 2.5 },
-        new() { Id = 402, Name = "Overnight oats", Source = FoodSource.Own, SourceId = "recipe-402", Unit = FoodUnit.Gram, Kcal = 210, ProteinG = 8, CarbsG = 30, FatG = 6 },
+        new() { Id = 401, Name = "Simple cake", Source = FoodSource.CustomCreated, SourceId = "recipe-401", Unit = FoodUnit.Gram, Kcal = 142.9, ProteinG = 6.5, CarbsG = 23.5, FatG = 2.5 },
+        new() { Id = 402, Name = "Overnight oats", Source = FoodSource.CustomCreated, SourceId = "recipe-402", Unit = FoodUnit.Gram, Kcal = 210, ProteinG = 8, CarbsG = 30, FatG = 6 },
     ];
 
     /// <summary>Before typing in add mode: favourites, usual for the meal, the person's recipes, then recent foods.</summary>

@@ -68,7 +68,7 @@ internal sealed partial class FoodSearch(FoodStore store, FoodHistoryService his
             {
                 Group(FoodGroupKind.Favourites, favourite),
                 Group(FoodGroupKind.Diary, diary),
-                Group(FoodGroupKind.Recipes, rest.Where(l => l.Food.Source == FoodSource.Own)),
+                Group(FoodGroupKind.Recipes, rest.Where(l => l.Food.Source == FoodSource.CustomCreated)),
                 Group(FoodGroupKind.Common, rest.Where(l => l.Food.Source == FoodSource.CoFID)),
                 Group(FoodGroupKind.Branded, rest.Where(l => l.Food.Source == FoodSource.OpenFoodFacts)),
             };
@@ -112,9 +112,9 @@ internal sealed partial class FoodSearch(FoodStore store, FoodHistoryService his
                 .OrderBy(l => SearchFolding.Fold(FoodDisplay.Of(l.Food).Title), StringComparer.Ordinal)
                 .ThenBy(l => l.Food.Id)
                 .ToList();
-            // Recipes the person built, minus the ones already shown as a favourite, usual or recent: one read of the Own rows, A–Z like the favourites.
+            // Recipes the person built, minus the ones already shown as a favourite, usual or recent: one read of the CustomCreated rows, A–Z like the favourites.
             var shownIds = favouriteIds.Union(usualRows.Select(h => h.FoodId)).Union(recentRows.Select(h => h.FoodId)).ToHashSet();
-            var recipeListings = (await store.ListBySourceAsync(FoodSource.Own, ct).WaitAsync(ct))
+            var recipeListings = (await store.ListBySourceAsync(FoodSource.CustomCreated, ct).WaitAsync(ct))
                 .Where(food => !shownIds.Contains(food.Id))
                 .OrderBy(food => SearchFolding.Fold(FoodDisplay.Of(food).Title), StringComparer.Ordinal)
                 .ThenBy(food => food.Id)

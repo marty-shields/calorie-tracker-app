@@ -72,7 +72,7 @@ public class RecipeServiceTests
             Assert.That(result.Status, Is.EqualTo(RecipeSaveStatus.Saved));
             var food = await connection.Table<Food>().Where(f => f.Id == result.FoodId).FirstOrDefaultAsync();
             Assert.That(food, Is.Not.Null);
-            Assert.That(food!.Source, Is.EqualTo(FoodSource.Own));
+            Assert.That(food!.Source, Is.EqualTo(FoodSource.CustomCreated));
             Assert.That(food.SourceId, Does.StartWith("recipe-"));
             Assert.That(food.Unit, Is.EqualTo(FoodUnit.Gram));
             Assert.That(food.Type, Is.EqualTo(FoodType.Food));

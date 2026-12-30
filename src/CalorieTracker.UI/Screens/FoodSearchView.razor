@@ -171,7 +171,7 @@
     private IReadOnlyList<FoodGroup> ShownGroups => !PickMode
         ? Groups
         : Groups
-            .Select(group => new FoodGroup(group.Kind, group.Foods.Where(listing => listing.Food.Source != FoodSource.Own).ToList()))
+            .Select(group => new FoodGroup(group.Kind, group.Foods.Where(listing => listing.Food.Source != FoodSource.CustomCreated).ToList()))
             .Where(group => group.Foods.Count > 0)
             .ToList();
 

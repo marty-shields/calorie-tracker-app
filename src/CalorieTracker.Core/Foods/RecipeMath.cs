@@ -3,7 +3,7 @@ using CalorieTracker.Core.Data;
 namespace CalorieTracker.Core.Foods;
 
 /// <summary>One ingredient of a recipe: the food and the amount in the food's own unit (g or ml).</summary>
-/// <param name="Amount">Grams or millilitres; millilitres count as 1 g in the computed total (plan §5), so a mixed recipe's weight is the sum of the amounts whatever the units.</param>
+/// <param name="Amount">Grams or millilitres; millilitres count as 1 g in the computed total, so a mixed recipe's weight is the sum of the amounts whatever the units.</param>
 public readonly record struct RecipeIngredientLine(Food Food, double Amount);
 
 /// <summary>A recipe's totals: the weight in use and the per-100 values, each rounded half away from zero to one decimal, as the app rounds elsewhere.</summary>

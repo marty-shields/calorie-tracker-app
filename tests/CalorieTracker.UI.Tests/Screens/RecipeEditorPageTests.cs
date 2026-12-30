@@ -102,7 +102,7 @@ public class RecipeEditorPageTests : ComponentTestBase
             Assert.That(draft.HasContent, Is.False);
             var savedId = saved[0];
             var food = await connection.Table<Food>().Where(f => f.Id == savedId).FirstOrDefaultAsync();
-            Assert.That(food!.Source, Is.EqualTo(FoodSource.Own));
+            Assert.That(food!.Source, Is.EqualTo(FoodSource.CustomCreated));
             Assert.That(food.Name, Is.EqualTo("Simple cake"));
             Assert.That(await Count("Recipe"), Is.EqualTo(1));
             Assert.That(await connection.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM RecipeIngredient"), Is.EqualTo(1));

@@ -3,7 +3,7 @@ using SQLite;
 namespace CalorieTracker.Core.Data;
 
 /// <summary>
-/// A recipe's own data, beside its <see cref="Food"/> row (source <see cref="FoodSource.Own"/>), following the Favourite precedent of keeping person-data off the seed-rewritten food row.
+/// A recipe's own data, beside its <see cref="Food"/> row (source <see cref="FoodSource.CustomCreated"/>), following the Favourite precedent of keeping person-data off the seed-rewritten food row.
 /// One row per recipe food; the recipe's per-100 values live on the Food row and are recomputed from <see cref="RecipeIngredient"/> on every save and on app start.
 /// </summary>
 public class Recipe

@@ -168,7 +168,7 @@ internal sealed partial class FoodStore(SQLiteAsyncConnection connection, Databa
             return await connection.Table<Food>().ToListAsync();
         });
 
-    /// <summary>Every food of one source, lowest id first; recipes are the Own rows, which the seed never writes.</summary>
+    /// <summary>Every food of one source, lowest id first; recipes are the CustomCreated rows, which the seed never writes.</summary>
     public Task<List<Food>> ListBySourceAsync(FoodSource source, CancellationToken ct = default) =>
         gate.RunAsync(async () =>
         {

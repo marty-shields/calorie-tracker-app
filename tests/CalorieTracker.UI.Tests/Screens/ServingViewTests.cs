@@ -9,7 +9,7 @@ namespace CalorieTracker.UI.Tests.Screens;
 
 public class ServingViewTests : ComponentTestBase
 {
-    private static readonly Food Cake = new() { Id = 21, Name = "Simple cake", Source = FoodSource.Own, Unit = FoodUnit.Gram, Kcal = 143, ProteinG = 6.5, CarbsG = 23.5, FatG = 2.5 };
+    private static readonly Food Cake = new() { Id = 21, Name = "Simple cake", Source = FoodSource.CustomCreated, Unit = FoodUnit.Gram, Kcal = 143, ProteinG = 6.5, CarbsG = 23.5, FatG = 2.5 };
 
     private IRenderedComponent<ServingView> Render(Food? food, EntryMode mode = EntryMode.Servings, decimal? amount = 1, double? grams = 201.8, Meal meal = Meal.Lunch,
         TimeOnly? suggestedAt = null, bool saving = false, bool saveFailed = false, Action<ComponentParameterCollectionBuilder<ServingView>>? more = null, IReadOnlyList<StoredServing>? servings = null) =>

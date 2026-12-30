@@ -664,7 +664,7 @@ public class FoodSearchTests
     public async Task Grouped_OwnFoods_ShowInTheRecipesGroup_BetweenDiaryAndCommon()
     {
         await Add("Zed pasta", "zed pasta");
-        await Add("Zed cake", "zed cake", FoodSource.Own);
+        await Add("Zed cake", "zed cake", FoodSource.CustomCreated);
         await Add("Zed crisps", "zed crisps", FoodSource.OpenFoodFacts, brand: "Acme");
 
         var result = await search.SearchGroupedAsync("zed");
@@ -879,7 +879,7 @@ public class FoodSearchTests
     [Test]
     public async Task Suggest_RecipesComeAfterUsualAndBeforeRecent()
     {
-        await Add("Zed cake", "zed cake", FoodSource.Own);
+        await Add("Zed cake", "zed cake", FoodSource.CustomCreated);
         await Add("Zed oats", "zed oats");
         await Add("Zed soup", "zed soup");
         await Log("Zed oats", Meal.Breakfast, 40, daysAgo: 1);
@@ -900,7 +900,7 @@ public class FoodSearchTests
     [Test]
     public async Task Suggest_OwnFoodAlsoLogged_StaysUnderItsOwnGroup_AndNotInRecipes()
     {
-        await Add("Zed cake", "zed cake", FoodSource.Own);
+        await Add("Zed cake", "zed cake", FoodSource.CustomCreated);
         await Add("Zed soup", "zed soup");
         await Log("Zed cake", Meal.Breakfast, 40, daysAgo: 1);
         await Log("Zed cake", Meal.Breakfast, 50);

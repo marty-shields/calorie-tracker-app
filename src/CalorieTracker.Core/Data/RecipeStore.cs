@@ -17,7 +17,7 @@ internal sealed record StoredRecipe(Food Food, double? FinalWeightGrams, IReadOn
 /// <summary>One ingredient row with the food it points at.</summary>
 internal sealed record StoredIngredient(Food Food, double Amount);
 
-/// <summary>Reads and writes recipes: the food row of source <see cref="FoodSource.Own"/>, its ingredient rows and its optional final weight. Every call runs through the <see cref="DatabaseGate"/>; the per-100 values are recomputed from the ingredient rows on every save and by <see cref="RecomputeAllAsync"/> (plan §5).</summary>
+/// <summary>Reads and writes recipes: the food row of source <see cref="FoodSource.CustomCreated"/>, its ingredient rows and its optional final weight. Every call runs through the <see cref="DatabaseGate"/>; the per-100 values are recomputed from the ingredient rows on every save and by <see cref="RecomputeAllAsync"/>.</summary>
 internal sealed class RecipeStore(SQLiteAsyncConnection connection, DatabaseGate gate)
 {
     /// <summary>The recipe with this food id, or null when no recipe has it.</summary>
@@ -46,8 +46,8 @@ internal sealed class RecipeStore(SQLiteAsyncConnection connection, DatabaseGate
         });
 
     /// <summary>
-    /// Saves a recipe. With <paramref name="foodId"/> null it inserts the food row (source Own, unit grams, type food, search text folded from the name) and the recipe beside it;
-    /// with an id the food must already be a recipe (source Own or a Recipe row), or nothing is written and the outcome is <see cref="SaveRecipeOutcome.FoodNotFound"/>; otherwise it updates that food's name, per-100 values and the recipe's final weight.
+    /// Saves a recipe. With <paramref name="foodId"/> null it inserts the food row (source CustomCreated, unit grams, type food, search text folded from the name) and the recipe beside it;
+    /// with an id the food must already be a recipe (source CustomCreated or a Recipe row), or nothing is written and the outcome is <see cref="SaveRecipeOutcome.FoodNotFound"/>; otherwise it updates that food's name, per-100 values and the recipe's final weight.
     /// Either way the ingredient rows are replaced and the per-100 values are recomputed from them with <see cref="RecipeMath"/>.
     /// The name is used as passed (trimmed by the caller). Ingredient foods are read and checked before anything is written, so a missing one leaves the database untouched.
     /// Returns the outcome with the saved food's id, or zero when nothing was saved.
@@ -64,7 +64,7 @@ internal sealed class RecipeStore(SQLiteAsyncConnection connection, DatabaseGate
                 {
                     // The edit path only rewrites a food that is a recipe; a hand-built /recipes?food=<id> link on any other food leaves it alone.
                     food = db.Table<Food>().Where(f => f.Id == id).FirstOrDefault();
-                    if (food is null || (food.Source != FoodSource.Own && !db.Table<Recipe>().Any(r => r.RecipeFoodId == id)))
+                    if (food is null || (food.Source != FoodSource.CustomCreated && !db.Table<Recipe>().Any(r => r.RecipeFoodId == id)))
                     {
                         return;
                     }
@@ -89,7 +89,7 @@ internal sealed class RecipeStore(SQLiteAsyncConnection connection, DatabaseGate
                 {
                     food = new Food
                     {
-                        Source = FoodSource.Own,
+                        Source = FoodSource.CustomCreated,
                         SourceId = $"pending-{Guid.NewGuid():N}",
                         Unit = FoodUnit.Gram,
                         Type = FoodType.Food,
@@ -159,7 +159,7 @@ internal sealed class RecipeStore(SQLiteAsyncConnection connection, DatabaseGate
             return deleted;
         });
 
-    /// <summary>Recomputes every recipe's per-100 values from its ingredient rows and final weight, so a recipe follows a changed or refreshed ingredient (plan §5). Returns how many recipes were recomputed; a recipe row whose food is gone is removed.</summary>
+    /// <summary>Recomputes every recipe's per-100 values from its ingredient rows and final weight, so a recipe follows a changed or refreshed ingredient. Returns how many recipes were recomputed; a recipe row whose food is gone is removed.</summary>
     public Task<int> RecomputeAllAsync() =>
         gate.RunAsync(async () =>
         {

@@ -92,7 +92,7 @@ public sealed record RecipeDeleteResult(RecipeDeleteStatus Status)
 }
 
 /// <summary>
-/// The person's recipes: a recipe is a food row of source <see cref="FoodSource.Own"/> whose per-100 values are computed from its ingredient rows, so search, serving, diary, summary and trends all read it like any other food (plan §2).
+/// The person's recipes: a recipe is a food row of source <see cref="FoodSource.CustomCreated"/> whose per-100 values are computed from its ingredient rows, so search, serving, diary, summary and trends all read it like any other food.
 /// Statuses, never exceptions. Logs carry recipe and ingredient ids and counts only, never names or amounts.
 /// </summary>
 public sealed partial class RecipeService

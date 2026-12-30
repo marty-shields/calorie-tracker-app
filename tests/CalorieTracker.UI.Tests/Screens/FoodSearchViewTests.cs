@@ -149,7 +149,7 @@ public class FoodSearchViewTests : ComponentTestBase
 
     private static FoodListing Listing(int id) => new(new Food { Id = id, Name = $"Food {id}", Unit = FoodUnit.Gram, Kcal = 100 }, null);
 
-    private static FoodListing Recipe(int id) => new(new Food { Id = id, Name = $"Recipe {id}", Source = FoodSource.Own, SourceId = $"recipe-{id}", Unit = FoodUnit.Gram, Kcal = 100 }, null);
+    private static FoodListing Recipe(int id) => new(new Food { Id = id, Name = $"Recipe {id}", Source = FoodSource.CustomCreated, SourceId = $"recipe-{id}", Unit = FoodUnit.Gram, Kcal = 100 }, null);
 
     private static string Bar(IRenderedComponent<FoodSearchView> cut) => cut.Find("footer [data-testid=food-search-online-bar]").InnerHtml;
 
