@@ -67,6 +67,22 @@ public static class FoodSearchSamples
     /// <summary>Before typing in add mode with nine favourites: five show, then "Show 4 more", then usual and recent foods.</summary>
     public static IReadOnlyList<FoodGroup> IdleWithManyFavourites { get; } = [new(FoodGroupKind.Favourites, FavouriteFoods), Idle[0], Idle[1]];
 
+    /// <summary>Two recipes the person made, each stored as its own food, shown under Your recipes.</summary>
+    public static IReadOnlyList<Food> RecipeFoods { get; } =
+    [
+        new() { Id = 401, Name = "Simple cake", Source = FoodSource.CustomCreated, SourceId = "recipe-401", Unit = FoodUnit.Gram, Kcal = 142.9, ProteinG = 6.5, CarbsG = 23.5, FatG = 2.5 },
+        new() { Id = 402, Name = "Overnight oats", Source = FoodSource.CustomCreated, SourceId = "recipe-402", Unit = FoodUnit.Gram, Kcal = 210, ProteinG = 8, CarbsG = 30, FatG = 6 },
+    ];
+
+    /// <summary>Before typing in add mode: favourites, usual for the meal, the person's recipes, then recent foods.</summary>
+    public static IReadOnlyList<FoodGroup> IdleWithRecipes { get; } =
+    [
+        new(FoodGroupKind.Favourites, [FavouriteFoods[1], FavouriteFoods[2]]),
+        Idle[0],
+        new(FoodGroupKind.Recipes, [new(RecipeFoods[0], null), new(RecipeFoods[1], null)]),
+        Idle[1],
+    ];
+
     /// <summary>Favourites and nothing logged yet.</summary>
     public static IReadOnlyList<FoodGroup> OnlyFavourites { get; } = [new(FoodGroupKind.Favourites, [FavouriteFoods[0], FavouriteFoods[3], FavouriteFoods[4], FavouriteFoods[8]])];
 

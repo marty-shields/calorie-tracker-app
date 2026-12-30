@@ -1,0 +1,193 @@
+@using System.Globalization
+@using CalorieTracker.Core.Data
+@using CalorieTracker.Core.Foods
+
+<AppScreen Title="@(Editing ? "Edit recipe" : "New recipe")" OnBack="Back">
+    <ChildContent>
+        <div class="body" data-testid="recipe-editor">
+            <div class="section">
+                <Typography Variant="TextVariant.Label" As="TextElement.H2" TestId="recipe-name-label">Recipe name</Typography>
+                <TextField Value="@Name" ValueChanged="OnNameChanged" Label="Recipe name" MaxLength="@FoodService.MaxNameLength" Placeholder="Recipe name" TestId="recipe-name" />
+            </div>
+
+            <div class="section">
+                <Typography Variant="TextVariant.Label" As="TextElement.H2" TestId="recipe-ingredients-label">Ingredients</Typography>
+                @if (Ingredients.Count == 0)
+                {
+                    <Typography Variant="TextVariant.Muted" As="TextElement.P" TestId="recipe-no-ingredients" data-wrap-ok>No ingredients yet — add one below.</Typography>
+                }
+                @foreach (var row in Ingredients)
+                {
+                    var display = FoodDisplay.Of(row.Food);
+                    var unit = row.Food.Unit == FoodUnit.Millilitre ? "ml" : "g";
+                    <ListRow @key="row.LineId" Text="@display.Title" Divider="false" TestId="@($"recipe-ingredient-{row.LineId}")">
+                        <Trailing>
+                            <div class="amount">
+                                <NumberField Label="@display.Title" Value="@row.Amount" ValueChanged="@(amount => OnAmountChanged.InvokeAsync(new IngredientEdit(row.LineId, amount)))" Unit="@unit" AllowDecimal Minimum="0" Compact TestId="@($"recipe-ingredient-amount-{row.LineId}")" />
+                                <IconButton Icon="IconName.Delete" AriaLabel="@($"Remove {display.Title}")" Compact TestId="@($"recipe-ingredient-remove-{row.LineId}")" OnClick="@(() => OnRemoveIngredient.InvokeAsync(row.LineId))" />
+                            </div>
+                        </Trailing>
+                    </ListRow>
+                }
+                <AppButton Variant="ButtonVariant.Secondary" FullWidth TestId="recipe-add-ingredient" OnClick="OnAddIngredient">+ Add ingredient</AppButton>
+                @if (Editing)
+                {
+                    <AppButton Variant="ButtonVariant.Secondary" FullWidth TestId="recipe-delete" OnClick="AskDelete">Delete recipe</AppButton>
+                }
+            </div>
+
+            <div class="section">
+                <Typography Variant="TextVariant.Label" As="TextElement.H2" TestId="recipe-final-weight-label">Final weight (optional)</Typography>
+                <NumberField Label="Final weight in grams" Value="@FinalWeightGrams" ValueChanged="OnFinalWeightChanged" Unit="g" AllowDecimal Minimum="0" TestId="recipe-final-weight" />
+            </div>
+
+            <div class="section">
+                <Typography Variant="TextVariant.Label" As="TextElement.H2" TestId="recipe-totals-label">Whole recipe</Typography>
+                @{
+                    var totals = Totals;
+                }
+                <div class="totals" data-testid="recipe-totals">
+                    <div class="tot">
+                        <Typography Variant="TextVariant.Muted" As="TextElement.P">Total size</Typography>
+                        <Typography Variant="TextVariant.Strong" As="TextElement.P" TestId="recipe-total-weight">@Weight(totals)</Typography>
+                    </div>
+                    <div class="tot">
+                        <Typography Variant="TextVariant.Muted" As="TextElement.P">Per 100 g</Typography>
+                        <Typography Variant="TextVariant.Strong" As="TextElement.P" TestId="recipe-total-kcal">@Kcal(totals)</Typography>
+                    </div>
+                    <Typography Variant="TextVariant.Muted" As="TextElement.P" TestId="recipe-total-macros" data-wrap-ok>@Macros(totals)</Typography>
+                </div>
+            </div>
+
+            <AppButton Variant="ButtonVariant.Primary" FullWidth Disabled="!CanSave || Saving" Busy="Saving" TestId="recipe-save" OnClick="OnSave">Save</AppButton>
+
+            @if (SaveFailed)
+            {
+                <InlineAlert Message="Couldn't save the recipe. Check the name and amounts." TestId="recipe-save-error" />
+            }
+        </div>
+    </ChildContent>
+</AppScreen>
+
+@if (confirmDelete)
+{
+    <ConfirmDialog Title="Delete recipe?" Message="@DeleteMessage" ConfirmText="Delete" CancelText="Cancel" Danger TestId="recipe-delete-dialog" OnConfirm="ConfirmDelete" OnCancel="CloseDelete" />
+}
+
+@if (confirmDiscard)
+{
+    <ConfirmDialog Title="Discard changes?" Message="Your recipe isn't saved." ConfirmText="Discard" CancelText="Keep editing" TestId="recipe-discard-dialog" OnConfirm="ConfirmDiscard" OnCancel="CloseDiscard" />
+}
+
+@code {
+    private static readonly CultureInfo Culture = CultureInfo.InvariantCulture;
+
+    private bool confirmDelete;
+    private bool confirmDiscard;
+
+    /// <summary>The recipe's name, bound to the name field.</summary>
+    [Parameter] public string Name { get; set; } = "";
+
+    /// <summary>Raised as the name is typed.</summary>
+    [Parameter] public EventCallback<string> OnNameChanged { get; set; }
+
+    /// <summary>The ingredient rows, each a picked food and its amount.</summary>
+    [Parameter] public IReadOnlyList<RecipeIngredientRow> Ingredients { get; set; } = [];
+
+    /// <summary>Raised when an amount is typed, named by the row's line id.</summary>
+    [Parameter] public EventCallback<IngredientEdit> OnAmountChanged { get; set; }
+
+    /// <summary>Raised when a row's remove button is tapped, with the row's line id.</summary>
+    [Parameter] public EventCallback<int> OnRemoveIngredient { get; set; }
+
+    /// <summary>The weighed final weight in grams, or null when not weighed.</summary>
+    [Parameter] public decimal? FinalWeightGrams { get; set; }
+
+    /// <summary>Raised as the final weight is typed.</summary>
+    [Parameter] public EventCallback<decimal?> OnFinalWeightChanged { get; set; }
+
+    /// <summary>True when editing a stored recipe, which shows the delete action and the "Edit recipe" title.</summary>
+    [Parameter] public bool Editing { get; set; }
+
+    /// <summary>True when there are unsaved changes, so Back asks before leaving.</summary>
+    [Parameter] public bool Dirty { get; set; }
+
+    /// <summary>True while the save is in flight, which disables the button and shows it busy.</summary>
+    [Parameter] public bool Saving { get; set; }
+
+    /// <summary>True when the last save was rejected, which shows the error.</summary>
+    [Parameter] public bool SaveFailed { get; set; }
+
+    /// <summary>Raised by Add ingredient; the page opens /foods in pick mode.</summary>
+    [Parameter] public EventCallback OnAddIngredient { get; set; }
+
+    /// <summary>Raised by Save once the name is in and at least one ingredient has an amount above 0.</summary>
+    [Parameter] public EventCallback OnSave { get; set; }
+
+    /// <summary>Raised by Back when there are no unsaved changes, and by the discard dialog's confirm.</summary>
+    [Parameter] public EventCallback OnBack { get; set; }
+
+    /// <summary>Raised by the delete dialog's confirm; the page deletes the recipe and leaves.</summary>
+    [Parameter] public EventCallback OnDelete { get; set; }
+
+    private RecipeTotals Totals => RecipeMath.Totals(
+        [.. Ingredients.Select(row => new RecipeIngredientLine(row.Food, (double)(row.Amount ?? 0m)))],
+        (double?)FinalWeightGrams);
+
+    private bool CanSave => Name.Trim().Length > 0 && Ingredients.Any(row => row.Amount is > 0);
+
+    private string DeleteMessage => Ingredients.Count == 0
+        ? "This recipe has no ingredients. It will be removed from your recipes. Entries you have already logged stay."
+        : "The recipe will be removed from your recipes. Entries you have already logged stay.";
+
+    private Task Back()
+    {
+        if (Dirty)
+        {
+            confirmDiscard = true;
+            return Task.CompletedTask;
+        }
+
+        return OnBack.InvokeAsync();
+    }
+
+    private Task AskDelete()
+    {
+        confirmDelete = true;
+        return Task.CompletedTask;
+    }
+
+    private Task CloseDelete()
+    {
+        confirmDelete = false;
+        return Task.CompletedTask;
+    }
+
+    private Task ConfirmDelete()
+    {
+        confirmDelete = false;
+        return OnDelete.InvokeAsync();
+    }
+
+    private Task ConfirmDiscard()
+    {
+        confirmDiscard = false;
+        return OnBack.InvokeAsync();
+    }
+
+    private Task CloseDiscard()
+    {
+        confirmDiscard = false;
+        return Task.CompletedTask;
+    }
+
+    private static string Weight(RecipeTotals totals) =>
+        Math.Round(totals.Weight, MidpointRounding.AwayFromZero).ToString("0", Culture);
+
+    private static string Kcal(RecipeTotals totals) => totals.Kcal.ToString("0", Culture);
+
+    private static string Macros(RecipeTotals totals) =>
+        $"P {Number(totals.ProteinG)} · C {Number(totals.CarbsG)} · F {Number(totals.FatG)}";
+
+    private static string Number(double value) => value.ToString("0.#", Culture);
+}

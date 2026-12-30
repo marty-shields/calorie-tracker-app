@@ -661,6 +661,24 @@ public class FoodSearchTests
     }
 
     [Test]
+    public async Task Grouped_OwnFoods_ShowInTheRecipesGroup_BetweenDiaryAndCommon()
+    {
+        await Add("Zed pasta", "zed pasta");
+        await Add("Zed cake", "zed cake", FoodSource.CustomCreated);
+        await Add("Zed crisps", "zed crisps", FoodSource.OpenFoodFacts, brand: "Acme");
+
+        var result = await search.SearchGroupedAsync("zed");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Groups.Select(g => g.Kind), Is.EqualTo(new[] { FoodGroupKind.Recipes, FoodGroupKind.Common, FoodGroupKind.Branded }));
+            Assert.That(Names(result, FoodGroupKind.Recipes), Is.EqualTo(new[] { "Zed cake" }));
+            Assert.That(Names(result, FoodGroupKind.Common), Is.EqualTo(new[] { "Zed pasta" }));
+            Assert.That(Names(result, FoodGroupKind.Branded), Is.EqualTo(new[] { "Zed crisps" }));
+        });
+    }
+
+    [Test]
     public async Task Grouped_GroupWithNoMatchesIsAbsent()
     {
         await Add("Zed pasta", "zed pasta");
@@ -859,6 +877,46 @@ public class FoodSearchTests
     }
 
     [Test]
+    public async Task Suggest_RecipesComeAfterUsualAndBeforeRecent()
+    {
+        await Add("Zed cake", "zed cake", FoodSource.CustomCreated);
+        await Add("Zed oats", "zed oats");
+        await Add("Zed soup", "zed soup");
+        await Log("Zed oats", Meal.Breakfast, 40, daysAgo: 1);
+        await Log("Zed oats", Meal.Breakfast, 50);
+        await Log("Zed soup", Meal.Lunch, 300);
+
+        var result = await search.SuggestAsync(Meal.Breakfast);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Groups.Select(g => g.Kind), Is.EqualTo(new[] { FoodGroupKind.Usual, FoodGroupKind.Recipes, FoodGroupKind.Recent }));
+            Assert.That(Names(result, FoodGroupKind.Recipes), Is.EqualTo(new[] { "Zed cake" }));
+            Assert.That(Names(result, FoodGroupKind.Usual), Is.EqualTo(new[] { "Zed oats" }));
+            Assert.That(Names(result, FoodGroupKind.Recent), Is.EqualTo(new[] { "Zed soup" }));
+        });
+    }
+
+    [Test]
+    public async Task Suggest_OwnFoodAlsoLogged_StaysUnderItsOwnGroup_AndNotInRecipes()
+    {
+        await Add("Zed cake", "zed cake", FoodSource.CustomCreated);
+        await Add("Zed soup", "zed soup");
+        await Log("Zed cake", Meal.Breakfast, 40, daysAgo: 1);
+        await Log("Zed cake", Meal.Breakfast, 50);
+        await Log("Zed soup", Meal.Lunch, 300);
+
+        var result = await search.SuggestAsync(Meal.Breakfast);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Names(result, FoodGroupKind.Usual), Is.EqualTo(new[] { "Zed cake" }));
+            Assert.That(Names(result, FoodGroupKind.Recent), Is.EqualTo(new[] { "Zed soup" }));
+            Assert.That(result.Groups.Select(g => g.Kind), Does.Not.Contain(FoodGroupKind.Recipes));
+        });
+    }
+
+    [Test]
     public async Task Suggest_EmptyDiary_HasNoGroups()
     {
         await Add("Zed oats", "zed oats");
@@ -931,8 +989,8 @@ public class FoodSearchTests
             Assert.That(text, Does.Not.Contain("istinctive").And.Not.Contain("ecretbrand").And.Not.Contain("123"));
         }
 
-        Assert.That(records[0].Message, Is.EqualTo("Grouped food search with 2 terms found 0 favourite, 1 diary, 0 common and 0 branded foods"));
-        Assert.That(records[1].Message, Is.EqualTo("Foods before typing: 0 favourite, 1 usual and 0 recent"));
+        Assert.That(records[0].Message, Is.EqualTo("Grouped food search with 2 terms found 0 favourite, 1 diary, 0 recipe, 0 common and 0 branded foods"));
+        Assert.That(records[1].Message, Is.EqualTo("Foods before typing: 0 favourite, 1 usual, 0 recipe and 0 recent"));
     }
 
     private async Task Star(params string[] names)
@@ -1217,8 +1275,8 @@ public class FoodSearchTests
                 Assert.That(text, Does.Not.Contain("istinctive").And.Not.Contain("ecretbrand"));
             }
 
-            Assert.That(records[0].Message, Is.EqualTo("Grouped food search with 2 terms found 1 favourite, 0 diary, 0 common and 0 branded foods"));
-            Assert.That(records[1].Message, Is.EqualTo("Foods before typing: 1 favourite, 0 usual and 0 recent"));
+            Assert.That(records[0].Message, Is.EqualTo("Grouped food search with 2 terms found 1 favourite, 0 diary, 0 recipe, 0 common and 0 branded foods"));
+            Assert.That(records[1].Message, Is.EqualTo("Foods before typing: 1 favourite, 0 usual, 0 recipe and 0 recent"));
         });
     }
 

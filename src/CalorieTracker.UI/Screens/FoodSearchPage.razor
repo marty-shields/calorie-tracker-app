@@ -12,7 +12,7 @@
 @inject SeedProgress Seed
 @inject ILogger<FoodSearchPage> Logger
 
-<FoodSearchView Meal="Meal" Date="Day" Today="Today" Query="@query" Groups="groups" Expanded="expanded" OnExpand="Expand" Loading="loading" Failed="failed"
+<FoodSearchView Meal="Meal" Date="Day" Today="Today" PickMode="PickMode" Query="@query" Groups="groups" Expanded="expanded" OnExpand="Expand" Loading="loading" Failed="failed"
                 OnQueryChanged="SearchAsync" OnSelect="SelectAsync" OnBack="OnBack" OnScan="ScanAsync" OnRetry="Retry"
                 OnlineState="onlineState" OnlineProducts="onlineProducts" OnlineCountry="@onlineCountry" OnlineExpanded="onlineExpanded" OnlineNoticeVisible="noticeVisible"
                 OnSearchOnline="SearchOnlineAsync" OnSelectOnline="SelectOnlineAsync" OnExpandOnline="ExpandOnline" OnRetryOnline="RetryOnlineAsync" />
@@ -43,6 +43,10 @@
     /// <summary>The meal being added to: tapping a result raises <see cref="OnAdd"/> straight away.</summary>
     [Parameter]
     public Meal Meal { get; set; }
+
+    /// <summary>True when the search picks a food rather than adds one to a meal, as the recipe editor's Add ingredient does; the title reads "Add ingredient" and a tapped result is returned to the editor instead of opening Serving.</summary>
+    [Parameter]
+    public bool PickMode { get; set; }
 
     /// <summary>The day being added to; null is today. Shown under the title.</summary>
     [Parameter]

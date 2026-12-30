@@ -9,11 +9,12 @@ namespace CalorieTracker.UI.Tests.Screens;
 public class FoodSearchViewTests : ComponentTestBase
 {
     private IRenderedComponent<FoodSearchView> Render(string query = "cola", bool matches = true, OnlineSearchState state = OnlineSearchState.Idle,
-        bool notice = false, bool loading = false, bool failed = false, Action? onSearch = null) =>
+        bool notice = false, bool loading = false, bool failed = false, Action? onSearch = null, bool pick = false) =>
         Context.Render<FoodSearchView>(p => p
             .Add(x => x.Meal, Meal.Lunch)
             .Add(x => x.Today, new DateOnly(2026, 11, 19))
             .Add(x => x.Query, query)
+            .Add(x => x.PickMode, pick)
             .Add(x => x.Groups, matches ? FoodSearchSamples.ColaStored : [])
             .Add(x => x.OnlineState, state)
             .Add(x => x.OnlineProducts, state == OnlineSearchState.Results ? FoodSearchSamples.OnlineFew : [])
@@ -60,7 +61,95 @@ public class FoodSearchViewTests : ComponentTestBase
         Assert.That(cut.FindAll("[data-testid=food-group-online-list] [data-testid^=food-online-]"), Is.Not.Empty);
     }
 
+    [Test]
+    public void RecipesGroup_ShowsUnderItsOwnHeading_WithItsOwnTestId()
+    {
+        var cut = Context.Render<FoodSearchView>(p => p
+            .Add(x => x.Query, "cake")
+            .Add(x => x.Groups, new[] { new FoodGroup(FoodGroupKind.Recipes, [Listing(401), Listing(402)]) }));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Find("h2[data-testid=food-group-recipes]").TextContent, Is.EqualTo("Your recipes"));
+            Assert.That(cut.FindAll("[data-testid=food-group-recipes-list] [data-testid^=food-result-]"), Has.Count.EqualTo(2));
+        });
+    }
+
+    [Test]
+    public void PickMode_IsTitledAddIngredient_NotTheMeal()
+    {
+        var cut = Render(pick: true);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Find("[data-testid=screen-title]").TextContent.Trim(), Is.EqualTo("Add ingredient"));
+            Assert.That(Render().Find("[data-testid=screen-title]").TextContent.Trim(), Is.EqualTo("Add to Lunch"));
+        });
+    }
+
+    [Test]
+    public void PickMode_Typed_LeavesRecipesOutOfEveryGroup_WhileNormalSearchKeepsThem()
+    {
+        FoodGroup[] groups =
+        [
+            new(FoodGroupKind.Recipes, [Recipe(401)]),
+            new(FoodGroupKind.Favourites, [Recipe(402), Listing(10)]),
+            new(FoodGroupKind.Common, [Listing(11)]),
+        ];
+        var pick = Context.Render<FoodSearchView>(p => p.Add(x => x.Query, "food").Add(x => x.PickMode, true).Add(x => x.Groups, groups));
+        var normal = Context.Render<FoodSearchView>(p => p.Add(x => x.Query, "food").Add(x => x.Groups, groups));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(pick.FindAll("[data-testid=food-group-recipes]"), Is.Empty);
+            Assert.That(pick.FindAll("[data-testid=food-result-401]"), Is.Empty);
+            Assert.That(pick.FindAll("[data-testid=food-result-402]"), Is.Empty);
+            Assert.That(pick.FindAll("h2[data-testid^=food-group-]").Select(h => h.TextContent), Is.EqualTo(new[] { "Favourites", "Common" }));
+            Assert.That(pick.FindAll("[data-testid=food-group-favourites-list] [data-testid^=food-result-]").Select(r => r.GetAttribute("data-testid")), Is.EqualTo(new[] { "food-result-10" }));
+            Assert.That(normal.Find("h2[data-testid=food-group-recipes]").TextContent, Is.EqualTo("Your recipes"));
+            Assert.That(normal.FindAll("[data-testid=food-group-recipes-list] [data-testid^=food-result-]"), Has.Count.EqualTo(1));
+            Assert.That(normal.FindAll("[data-testid=food-group-favourites-list] [data-testid^=food-result-]"), Has.Count.EqualTo(2));
+        });
+    }
+
+    [Test]
+    public void PickMode_BeforeTyping_LeavesTheRecipesGroupOut()
+    {
+        var cut = Context.Render<FoodSearchView>(p => p
+            .Add(x => x.Query, "")
+            .Add(x => x.PickMode, true)
+            .Add(x => x.Groups, new[]
+            {
+                new FoodGroup(FoodGroupKind.Recipes, [Recipe(401), Recipe(402)]),
+                new FoodGroup(FoodGroupKind.Recent, [Listing(2), Listing(3)]),
+            }));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.FindAll("h2[data-testid^=food-group-]").Select(h => h.TextContent), Is.EqualTo(new[] { "Recent" }));
+            Assert.That(cut.FindAll("[data-testid=food-result-401]"), Is.Empty);
+            Assert.That(cut.FindAll("[data-testid=food-result-402]"), Is.Empty);
+        });
+    }
+
+    [Test]
+    public void PickMode_WhenOnlyRecipesMatch_ShowsNoFoodsMatch()
+    {
+        var cut = Context.Render<FoodSearchView>(p => p
+            .Add(x => x.Query, "cake")
+            .Add(x => x.PickMode, true)
+            .Add(x => x.Groups, [new FoodGroup(FoodGroupKind.Recipes, [Recipe(401)])]));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(cut.Find("[data-testid=food-search-none-message]").TextContent, Is.EqualTo("No foods match"));
+            Assert.That(cut.FindAll("[data-testid=food-result-401]"), Is.Empty);
+        });
+    }
+
     private static FoodListing Listing(int id) => new(new Food { Id = id, Name = $"Food {id}", Unit = FoodUnit.Gram, Kcal = 100 }, null);
+
+    private static FoodListing Recipe(int id) => new(new Food { Id = id, Name = $"Recipe {id}", Source = FoodSource.CustomCreated, SourceId = $"recipe-{id}", Unit = FoodUnit.Gram, Kcal = 100 }, null);
 
     private static string Bar(IRenderedComponent<FoodSearchView> cut) => cut.Find("footer [data-testid=food-search-online-bar]").InnerHtml;
 

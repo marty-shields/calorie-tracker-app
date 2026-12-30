@@ -1,0 +1,29 @@
+@page "/recipes"
+@using CalorieTracker.Core.Data
+@using CalorieTracker.Core.Diary
+@using CalorieTracker.UI.Navigation
+@using CalorieTracker.UI.Screens
+@inject NavigationManager Navigation
+@inject TimeProvider Time
+
+@* The recipe editor, opened by the top-bar + on Today and Trends, the Edit icon on Serving for an own food, and a recipe in the "Your recipes" group.
+   Query: food names the recipe being edited; missing opens a new one. Save goes straight to Serving for the recipe, the meal guessed from the time of day. *@
+<RecipeEditorPage FoodId="@foodId"
+                  OnSaved="@(id => Navigation.GoTo(ServingRoute.Url(id, MealWindows.MealFor(TimeOnly.FromDateTime(Time.GetLocalNow().DateTime)), backTo: DashboardRoute.Url(null))))"
+                  OnBack="@(() => Navigation.GoTo(DashboardRoute.Url(null)))"
+                  OnAddIngredient="@(() => Navigation.GoTo(FoodSearchRoute.PickUrl(EditorUrl)))" />
+
+@code {
+    [SupplyParameterFromQuery(Name = "food")]
+    public string? FoodText { get; set; }
+
+    private int? foodId;
+
+    protected override void OnParametersSet()
+    {
+        foodId = RecipeEditorRoute.ParseFoodId(FoodText);
+    }
+
+    /// <summary>This editor's own route, so the ingredient picker can come back to it in the right mode (new or editing).</summary>
+    private string EditorUrl => foodId is { } id ? RecipeEditorRoute.EditUrl(id) : RecipeEditorRoute.NewUrl();
+}

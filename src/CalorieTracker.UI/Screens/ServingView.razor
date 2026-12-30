@@ -9,6 +9,10 @@
         {
             <IconButton Icon="FavouriteStar.IconFor(favourite)" AriaLabel="@FavouriteStar.LabelFor(favourite)" Pressed="favourite" TestId="serving-favourite" OnClick="OnToggleFavourite" />
         }
+        @if (Food is { Source: FoodSource.CustomCreated } && !Loading && !LoadFailed)
+        {
+            <IconButton Icon="IconName.Edit" AriaLabel="Edit recipe" TestId="serving-edit-recipe" OnClick="OnEditRecipe" />
+        }
         @if (Editing && Food is not null && !Loading && !LoadFailed)
         {
             <IconButton Icon="IconName.Delete" AriaLabel="Remove entry" TestId="serving-remove" OnClick="OnRemove" />
@@ -162,6 +166,10 @@
     /// <summary>Raised by the star. The screen flips <see cref="Favourite"/> itself; a failed write puts it back.</summary>
     [Parameter]
     public EventCallback OnToggleFavourite { get; set; }
+
+    /// <summary>Raised by the edit icon, shown beside the star for a food the person made (a recipe): opens the recipe editor for it.</summary>
+    [Parameter]
+    public EventCallback OnEditRecipe { get; set; }
 
     /// <summary>Shows a spinner instead of the food.</summary>
     [Parameter]

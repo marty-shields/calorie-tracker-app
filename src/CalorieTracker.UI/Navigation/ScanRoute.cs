@@ -15,6 +15,10 @@ public static class ScanRoute
         return backTo is null ? url : url + $"&back={Uri.EscapeDataString(backTo)}";
     }
 
+    /// <summary>The route that opens the scanner to pick a food for the recipe editor: the scanned food goes to the editor's draft instead of Serving. <paramref name="backTo"/> is the editor's route, which Back and the found food return to; null returns to the Dashboard.</summary>
+    public static string PickUrl(Meal meal, DateOnly? date = null, string? backTo = null) =>
+        AddUrl(meal, date, backTo) + "&pick=1";
+
     /// <summary>Where Back goes: the <c>back</c> route if it is in-app, else the Dashboard on <paramref name="date"/> (today when null).</summary>
     public static string BackTarget(string? backTo, DateOnly? date) =>
         ServingRoute.ReturnOr(backTo, DashboardRoute.Url(date));

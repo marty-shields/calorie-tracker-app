@@ -16,7 +16,7 @@
 <TrendsView Period="period" Start="start" Today="Today()" Report="report" Loading="loading" LoadFailed="loadFailed"
             OnPeriodChanged="SwitchAsync" OnPrevious="@(() => ShowAsync(period, TrendsRoute.Step(period, start, -1)))" OnNext="NextAsync"
             OnSelectDay="OpenDayAsync" OnSelectWeek="@(day => OpenAsync(TrendsPeriod.Week, day))" OnSelectMonth="@(day => OpenAsync(TrendsPeriod.Month, day))"
-            OnRetry="ReloadAsync" OnNavigate="OnNavigate" OnSettings="OnSettings"
+            OnRetry="ReloadAsync" OnNavigate="OnNavigate" OnSettings="OnSettings" OnAddRecipe="OnAddRecipe"
             UsualFoods="feed.Usual" UsualAddError="@feed.AddError" OnMealChanged="feed.LoadAsync" OnAddUsual="feed.AddAsync" OnAdd="OnAdd" OnScan="OnScan" />
 
 @code {
@@ -58,6 +58,10 @@
     /// <summary>Raised by the Settings gear.</summary>
     [Parameter]
     public EventCallback OnSettings { get; set; }
+
+    /// <summary>Raised by the + in the top bar: opens the recipe editor for a new recipe.</summary>
+    [Parameter]
+    public EventCallback OnAddRecipe { get; set; }
 
     protected override void OnInitialized()
     {

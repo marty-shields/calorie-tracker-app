@@ -3,6 +3,7 @@
 @using CalorieTracker.Core.Trends
 <NavScreen Title="Trends" Destination="NavDestination.Trends" OnNavigate="OnNavigate" OnAdd="OpenSheet" Status="Notice">
     <Actions>
+        <IconButton Icon="IconName.Plus" AriaLabel="New recipe" TestId="new-recipe" OnClick="OnAddRecipe" />
         <IconButton Icon="IconName.Settings" AriaLabel="Settings" TestId="settings" OnClick="OnSettings" />
     </Actions>
     <ChildContent>
@@ -122,6 +123,10 @@
     /// <summary>Raised by the Settings gear.</summary>
     [Parameter]
     public EventCallback OnSettings { get; set; }
+
+    /// <summary>Raised by the + in the top bar: opens the recipe editor for a new recipe.</summary>
+    [Parameter]
+    public EventCallback OnAddRecipe { get; set; }
 
     /// <summary>Raised by the Add sheet's Search foods, with the chosen meal and today.</summary>
     [Parameter]

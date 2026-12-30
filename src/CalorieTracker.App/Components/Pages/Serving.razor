@@ -11,6 +11,7 @@
              OnSaved="@(() => Navigation.GoTo(DashboardRoute.Url(EntryDay)))"
              OnRemoved="@(() => Navigation.GoTo(DashboardRoute.Url(EntryDay)))"
              OnBack="@(() => Navigation.GoTo(EntryId is null ? ServingRoute.BackTarget(BackTo) : DashboardRoute.Url(EntryDay)))"
+             OnEditRecipe="@(() => Navigation.GoTo(RecipeEditorRoute.EditUrl(FoodId)))"
              OnAdded="@(meal => Navigation.GoTo(DashboardRoute.Url(RouteDate.Parse(DateText), meal)))" />
 
 @code {

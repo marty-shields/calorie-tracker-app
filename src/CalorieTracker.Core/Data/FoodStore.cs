@@ -168,6 +168,14 @@ internal sealed partial class FoodStore(SQLiteAsyncConnection connection, Databa
             return await connection.Table<Food>().ToListAsync();
         });
 
+    /// <summary>Every food of one source, lowest id first; recipes are the CustomCreated rows, which the seed never writes.</summary>
+    public Task<List<Food>> ListBySourceAsync(FoodSource source, CancellationToken ct = default) =>
+        gate.RunAsync(async () =>
+        {
+            ct.ThrowIfCancellationRequested();
+            return await connection.QueryAsync<Food>("SELECT * FROM Food WHERE Source = ? ORDER BY Id", (int)source);
+        });
+
     /// <summary>
     /// Sets the nutrients (kcal, protein, carbs, fat, fibre, sugars, saturates, salt), the source details (brands, generic name, package, category, popularity, completeness, source update and fetch time) and the search text of the food with <paramref name="id"/> from <paramref name="fresh"/>; every other column stays as stored.
     /// The food id, its servings and the diary entries are untouched.

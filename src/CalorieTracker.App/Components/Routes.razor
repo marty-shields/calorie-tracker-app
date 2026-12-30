@@ -1,9 +1,11 @@
 @using Microsoft.AspNetCore.Components.Routing
 @using CalorieTracker.Core.Data
+@using CalorieTracker.Core.Foods
 @using CalorieTracker.Core.Seed
 @using Shields.UI.Components.Layout
 @inject IDatabaseInitializer DatabaseInitializer
 @inject SeedProgress Seed
+@inject RecipeService Recipes
 @inject NavigationManager Navigation
 
 <HostBridges />
@@ -25,5 +27,8 @@
 
         // Not awaited, so the first screen does not wait for the seed; the food search screen waits on it. The load never throws.
         _ = Seed.Start();
+
+        // Not awaited, so the first screen does not wait for the recompute; it never throws and only refreshes stored per-100 values.
+        _ = Recipes.RecomputeAllAsync();
     }
 }

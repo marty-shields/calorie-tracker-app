@@ -16,4 +16,12 @@ public class RoutesTests
     [Test]
     public void Routes_RestartsOnTheStartDestination() =>
         Assert.That(Routes, Does.Contain("OnRestart=\"() => Navigation.GoTo(string.Empty)\""));
+
+    [Test]
+    public void Routes_RecomputesTheRecipesOnAppStart() =>
+        Assert.Multiple(() =>
+        {
+            Assert.That(Routes, Does.Contain("@inject RecipeService Recipes"));
+            Assert.That(Routes, Does.Contain("_ = Recipes.RecomputeAllAsync();"));
+        });
 }

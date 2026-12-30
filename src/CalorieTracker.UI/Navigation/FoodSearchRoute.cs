@@ -13,4 +13,8 @@ public static class FoodSearchRoute
         var url = $"{Template}?{RouteDate.MealQuery(meal, date)}";
         return string.IsNullOrEmpty(query) ? url : url + $"&q={Uri.EscapeDataString(query)}";
     }
+
+    /// <summary>The route that opens search to pick a food rather than add one, as the recipe editor's Add ingredient does. <paramref name="backTo"/> is the in-app route Back returns to; null goes to the Dashboard.</summary>
+    public static string PickUrl(string? backTo = null) =>
+        backTo is null ? $"{Template}?pick=1" : $"{Template}?pick=1&back={Uri.EscapeDataString(backTo)}";
 }

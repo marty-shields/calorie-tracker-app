@@ -5,14 +5,16 @@
 @using CalorieTracker.UI.Screens
 @inject NavigationManager Navigation
 @inject TimeProvider Time
+@inject RecipeEditorDraft Draft
 
-@* Back goes to the Dashboard (on the day in date).
+@* Back goes to the Dashboard (on the day in date), or to the recipe editor when picking.
    Query: meal and date (yyyy-MM-dd, default today) open search to add to that meal, q restores a search (an old type value is ignored).
    Without a meal (an old link) the meal is the one the time of day suggests (MealWindows).
-   A result opens Serving with that meal, and Add goes on to the Dashboard (on that day when a date is given). The barcode button opens the scanner for the same meal and day, and its Back returns here. *@
-<FoodSearchPage Meal="meal" Date="date" InitialQuery="@Query"
-                OnAdd="Add" OnBack="@(() => Navigation.GoTo(date is { } day ? DashboardRoute.Url(day) : "/"))"
-                OnScan="@(typed => Navigation.GoTo(ScanRoute.AddUrl(meal, date, FoodSearchRoute.AddUrl(meal, date, typed))))" />
+   A result opens Serving with that meal, and Add goes on to the Dashboard (on that day when a date is given). The barcode button opens the scanner for the same meal and day, and its Back returns here.
+   pick=1 opens search in pick mode (the recipe editor's Add ingredient): back names the editor to return to, and a tapped result is added to the recipe draft and returned there instead of opening Serving. *@
+<FoodSearchPage Meal="meal" Date="date" InitialQuery="@Query" PickMode="pick"
+                OnAdd="Add" OnBack="@(() => Navigation.GoTo(pick ? EditorUrl : date is { } day ? DashboardRoute.Url(day) : "/"))"
+                OnScan="@(typed => Navigation.GoTo(pick ? ScanRoute.PickUrl(meal, date, EditorUrl) : ScanRoute.AddUrl(meal, date, FoodSearchRoute.AddUrl(meal, date, typed))))" />
 
 @code {
     [SupplyParameterFromQuery(Name = "meal")]
@@ -24,17 +26,41 @@
     [SupplyParameterFromQuery(Name = "q")]
     public string? Query { get; set; }
 
+    [SupplyParameterFromQuery(Name = "pick")]
+    public string? PickText { get; set; }
+
+    [SupplyParameterFromQuery(Name = "back")]
+    public string? BackText { get; set; }
+
     private Meal meal;
 
     private DateOnly? date;
+
+    private bool pick;
+
+    private string? back;
 
     /// <summary>Works the meal out once per set of route values, so a clock that crosses a meal window never changes it between renders.</summary>
     protected override void OnParametersSet()
     {
         meal = ServingRoute.ParseMeal(MealText) ?? MealWindows.MealFor(TimeOnly.FromDateTime(Time.GetLocalNow().DateTime));
         date = RouteDate.Parse(DateText);
+        pick = PickText == "1";
+        back = BackText;
     }
 
-    private void Add(FoodAddRequest request) =>
+    /// <summary>The recipe editor to return to in pick mode; an in-app <c>back</c> route, else Today.</summary>
+    private string EditorUrl => ServingRoute.ReturnOr(back, DashboardRoute.Url(null));
+
+    private void Add(FoodAddRequest request)
+    {
+        if (pick)
+        {
+            Draft.AddIngredient(request.Food);
+            Navigation.GoTo(EditorUrl);
+            return;
+        }
+
         Navigation.GoTo(ServingRoute.Url(request.Food.Id, meal, date, backTo: FoodSearchRoute.AddUrl(meal, date, request.Query), amount: request.LastAmount, servings: request.LastServings, servingId: request.LastServingId));
+    }
 }

@@ -29,6 +29,18 @@
         </Template>
     </Story>
 
+    <Story Name="Your recipes">
+        <Template>
+            <FoodSearchView Date="DashboardSamples.Today" Today="DashboardSamples.Today" OnBack="() => { }" Meal="Meal.Lunch" Groups="FoodSearchSamples.IdleWithRecipes" OnQueryChanged="(string _) => { }" OnSelect="(Food _) => { }" OnExpand="(FoodGroupKind _) => { }" />
+        </Template>
+    </Story>
+
+    <Story Name="Pick mode">
+        <Template>
+            <FoodSearchView Today="DashboardSamples.Today" OnBack="() => { }" Meal="Meal.Lunch" PickMode Groups="FoodSearchSamples.IdleWithRecipes" OnQueryChanged="(string _) => { }" OnSelect="(Food _) => { }" OnExpand="(FoodGroupKind _) => { }" />
+        </Template>
+    </Story>
+
     <Story Name="Nothing typed with favourites and more to show">
         <Template>
             <FoodSearchView Date="DashboardSamples.Today" Today="DashboardSamples.Today" OnBack="() => { }" Meal="Meal.Lunch" Groups="FoodSearchSamples.IdleWithManyFavourites" OnQueryChanged="(string _) => { }" OnSelect="(Food _) => { }" OnExpand="(FoodGroupKind _) => { }" />

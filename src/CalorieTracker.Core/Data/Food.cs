@@ -6,6 +6,8 @@ public enum FoodSource
 {
     CoFID,
     OpenFoodFacts,
+
+    CustomCreated,
 }
 
 /// <summary>What a food's nutrients are measured per 100 of.</summary>

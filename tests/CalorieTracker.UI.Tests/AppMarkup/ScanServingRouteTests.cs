@@ -31,6 +31,19 @@ public partial class ScanServingRouteTests
         });
     }
 
+    [Test]
+    public void Scan_InPickMode_SendsTheFoundFoodToTheEditorDraft()
+    {
+        var scan = AppPage("Scan.razor");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(scan, Does.Contain("SupplyParameterFromQuery(Name = \"pick\")"));
+            Assert.That(scan, Does.Contain("Draft.AddIngredient(food);"));
+            Assert.That(scan, Does.Contain("Navigation.GoTo(ScanRoute.BackTarget(BackTo, date));"));
+        });
+    }
+
     [TestCase("Scan.razor")]
     [TestCase("Foods.razor")]
     public void TheMeal_IsWorkedOutOnceWhenTheRouteIsSet_NotOnEveryRender(string page)

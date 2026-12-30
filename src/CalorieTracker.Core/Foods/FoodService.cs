@@ -17,6 +17,9 @@ public sealed partial class FoodService
     /// <summary>Largest serving weight or volume kept, in g or ml.</summary>
     public const double MaxServingAmount = 10_000;
 
+    /// <summary>Longest name kept for a food the person builds (a recipe), in characters after trimming; the seed's names are shorter, and this bounds what a recipe can be named.</summary>
+    public const int MaxNameLength = 80;
+
     /// <summary>Largest value kept for each optional nutrient (fibre, sugars, saturates, salt), in g per 100 g or 100 ml. A nutrient cannot exceed its own food.</summary>
     public const double MaxNutrientPer100 = 100;
 
