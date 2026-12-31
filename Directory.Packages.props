@@ -4,7 +4,7 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <MauiVersion>11.0.20</MauiVersion>
-    <ShieldsUiVersion>2.2.0</ShieldsUiVersion>
+    <ShieldsUiVersion>2.3.0</ShieldsUiVersion>
   </PropertyGroup>
 
   <ItemGroup>
