@@ -6,8 +6,8 @@
     "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
   },
   "devDependencies": {
-    "appium": "4.1.0",
-    "appium-uiautomator2-driver": "10.10.0"
+    "appium": "4.2.0",
+    "appium-uiautomator2-driver": "10.13.3"
   },
   "overrides": {
     "body-parser": "2.4.0",
