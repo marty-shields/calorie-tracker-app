@@ -10,7 +10,9 @@ updates:
       prefix: "chore(deps)"
     groups:
       # The three kit packages share one version, so they move together, a major included.
-      # Listed first: a package joins the first group it matches.
+      # Minor and patch kit updates ride the nuget-minor-patch PR below and this group's PR is closed
+      # as superseded; the group catches major kit updates, which nuget-minor-patch excludes and
+      # auto-merge leaves to a person.
       kit:
         patterns: ["Shields.UI", "Shields.UI.Stories", "Shields.UI.Testing"]
       nuget-minor-patch:
